@@ -669,21 +669,32 @@ code {
 .callout.warn { border-left-color: var(--bug); }
 
 table { width: 100%; border-collapse: collapse; font-size: var(--step--1); }
-.table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 3px; }
+/* As tabelas acompanham os pares de código: um pouco mais largas que a coluna
+   de leitura, porque a coluna do meio carrega frase inteira. */
+.table-scroll {
+  overflow-x: auto; border: 1px solid var(--line); border-radius: 3px;
+  width: min(100vw - 4rem, 980px);
+  margin-inline: calc(50% - min(50vw - 2rem, 490px));
+}
+@media (max-width: 620px) {
+  .table-scroll { width: 100%; margin-inline: 0; }
+}
 th, td {
   text-align: left; padding: 0.7rem 0.9rem;
   border-bottom: 1px solid var(--line-soft); vertical-align: top;
-  overflow-wrap: break-word;
+  /* `anywhere`, e não `break-word`: só ele entra no cálculo de min-content,
+     que é o que permite a tabela encolher em vez de forçar rolagem lateral
+     quando a fonte do sistema é maior que a prevista. */
+  overflow-wrap: anywhere;
 }
 td.num { hyphens: none; }
 @media (max-width: 700px) {
   table { font-size: 0.76rem; }
   th, td { padding: 0.55rem 0.6rem; }
-  td.num { white-space: normal; }
 }
 /* Abaixo de 560px a tabela empilha em blocos: rolar de lado para ler uma
    linha é pior que ler a linha inteira de cima para baixo. */
-@media (max-width: 560px) {
+@media (max-width: 860px) {
   .table-scroll { overflow-x: visible; border: 0; }
   table, tbody, tr, td { display: block; width: 100%; }
   thead { display: none; }
@@ -702,9 +713,23 @@ td.num { hyphens: none; }
   td[data-label=""]::before { display: none; }
   td:first-child { font-weight: 700; }
 }
-th { font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--slate-dim); background: var(--card); }
+th {
+  font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--slate-dim); background: var(--card);
+  /* não quebra no meio da palavra ("ACHA/DO"), mas pode quebrar entre
+     palavras, que é o que mantém a tabela encolhível */
+  overflow-wrap: normal;
+}
+/* a coluna de identificador não precisa encolher nem quebrar */
+td:first-child { overflow-wrap: normal; }
+/* trechos de código nas células: `break-word` não entra no min-content, então
+   a tabela continuaria travada na largura do maior identificador */
+td code { overflow-wrap: anywhere; }
 tr:last-child td { border-bottom: 0; }
-td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Sem `nowrap`: estas células carregam frases como "19 de 28; 0 das 9
+   aparecem", e impedir a quebra inflava o min-content da tabela, que é o
+   que forçava a rolagem lateral. */
+td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 
 footer {
   margin-top: clamp(4rem, 9vw, 7rem); padding: 2.5rem 0 4rem;
