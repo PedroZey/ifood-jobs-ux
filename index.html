@@ -633,11 +633,31 @@ code {
 @media (max-width: 460px) {
   .code pre { font-size: 0.66rem; padding: 0.75rem 0.6rem; line-height: 1.6; }
 }
+/* Último recurso em telas muito estreitas: deixar a linha quebrar. A
+   indentação é preservada, e ler uma linha quebrada é melhor que perseguir
+   o código de lado. Garante zero rolagem lateral com qualquer fonte. */
+@media (max-width: 480px) {
+  .code pre { white-space: pre-wrap; overflow-wrap: normal; }
+}
 .code pre .del { color: var(--crit); }
 .code pre .add { color: var(--fix); }
 .code pre .cmt { color: var(--slate-dim); font-style: italic; }
-.code-pair { display: grid; gap: 1.2rem; grid-template-columns: 1fr; }
-@media (min-width: 900px) { .code-pair { grid-template-columns: 1fr 1fr; } .code-pair .code { margin: 0; } }
+/* Os pares antes/depois saem da coluna de leitura: duas colunas de código
+   dentro de 775px sobram ~46 caracteres cada, e as linhas chegam a 45.
+   Alargados, cada coluna passa a caber ~69, com folga para fontes mono
+   mais largas que a do ambiente onde isto foi medido. */
+.code-pair {
+  display: grid; gap: 1.2rem; grid-template-columns: 1fr;
+  width: min(100vw - 4rem, 1120px);
+  margin-inline: calc(50% - min(50vw - 2rem, 560px));
+}
+.code-pair .code { margin: 0; }
+@media (min-width: 1140px) {
+  .code-pair { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 620px) {
+  .code-pair { width: 100%; margin-inline: 0; }
+}
 
 .callout {
   border: 1px solid var(--line); border-left: 3px solid var(--fix);
