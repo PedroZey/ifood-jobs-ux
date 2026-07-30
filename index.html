@@ -1,0 +1,2775 @@
+<title>Filtros de vagas do iFood: auditoria de UI/UX e correção</title>
+
+<style>
+/* ─────────────────────────────────────────────────────────────
+   CHROME DA PÁGINA. Frio e dessaturado de propósito, para que
+   o vermelho da marca só apareça dentro das réplicas e fique
+   claro o que é produto iFood e o que é análise.
+   ───────────────────────────────────────────────────────────── */
+:root {
+  --ink:        #14171c;
+  --ink-soft:   #2b313a;
+  --paper:      #f7f8fa;
+  --paper-2:    #ffffff;
+  --slate:      #626b78;
+  --slate-dim:  #8b94a1;
+  --rule:       #dde1e7;
+  --rule-soft:  #eaedf1;
+  --fix:        #0d6e6e;
+  --fix-bg:     #e6f2f1;
+  --bug:        #a9601a;
+  --bug-bg:     #fbf0e2;
+  --crit:       #a02036;
+  --crit-bg:    #fbe9ec;
+
+  --bg:         var(--paper);
+  --fg:         var(--ink);
+  --fg-soft:    var(--slate);
+  --card:       var(--paper-2);
+  --line:       var(--rule);
+  --line-soft:  var(--rule-soft);
+
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, "Cascadia Code", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  --step--1: clamp(0.78rem, 0.76rem + 0.1vw, 0.83rem);
+  --step-0:  clamp(0.95rem, 0.92rem + 0.15vw, 1.03rem);
+  --step-1:  clamp(1.13rem, 1.05rem + 0.35vw, 1.3rem);
+  --step-2:  clamp(1.4rem, 1.25rem + 0.7vw, 1.8rem);
+  --step-3:  clamp(1.8rem, 1.5rem + 1.4vw, 2.6rem);
+  --step-4:  clamp(2.2rem, 1.7rem + 2.4vw, 3.6rem);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg:        #0f1216;
+    --fg:        #e8ebef;
+    --fg-soft:   #9aa4b1;
+    --card:      #171b21;
+    --line:      #262c34;
+    --line-soft: #1e232a;
+    --fix:       #4fb3ab;
+    --fix-bg:    #10262a;
+    --bug:       #d9a05b;
+    --bug-bg:    #2a2016;
+    --crit:      #e8798f;
+    --crit-bg:   #2b151b;
+    --slate-dim: #78828f;
+  }
+}
+:root[data-theme="dark"] {
+  --bg:        #0f1216;
+  --fg:        #e8ebef;
+  --fg-soft:   #9aa4b1;
+  --card:      #171b21;
+  --line:      #262c34;
+  --line-soft: #1e232a;
+  --fix:       #4fb3ab;
+  --fix-bg:    #10262a;
+  --bug:       #d9a05b;
+  --bug-bg:    #2a2016;
+  --crit:      #e8798f;
+  --crit-bg:   #2b151b;
+  --slate-dim: #78828f;
+}
+:root[data-theme="light"] {
+  --bg:        #f7f8fa;
+  --fg:        #14171c;
+  --fg-soft:   #626b78;
+  --card:      #ffffff;
+  --line:      #dde1e7;
+  --line-soft: #eaedf1;
+  --fix:       #0d6e6e;
+  --fix-bg:    #e6f2f1;
+  --bug:       #a9601a;
+  --bug-bg:    #fbf0e2;
+  --crit:      #a02036;
+  --crit-bg:   #fbe9ec;
+  --slate-dim: #8b94a1;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--sans);
+  font-size: var(--step-0);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+.wrap { width: min(100% - 3rem, 74ch); margin-inline: auto; }
+.wide { width: min(100% - 3rem, 1180px); margin-inline: auto; }
+@media (max-width: 620px) {
+  .wrap, .wide { width: calc(100% - 2rem); }
+}
+
+h1, h2, h3, h4 { font-family: var(--mono); font-weight: 600; text-wrap: balance; margin: 0; }
+h1 { font-size: var(--step-4); letter-spacing: -0.045em; line-height: 1.02; }
+h2 { font-size: var(--step-2); letter-spacing: -0.03em; line-height: 1.15; }
+h3 { font-size: var(--step-1); letter-spacing: -0.02em; line-height: 1.25; }
+p  { margin: 0 0 1em; }
+a  { color: inherit; }
+
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--slate-dim);
+  margin: 0 0 0.9rem;
+}
+
+/* ── cabeçalho ───────────────────────────────────────────── */
+.masthead { padding: clamp(3.5rem, 9vw, 7rem) 0 clamp(2rem, 4vw, 3rem); }
+.masthead .lede {
+  font-size: var(--step-1);
+  color: var(--fg-soft);
+  max-width: 58ch;
+  margin-top: 1.4rem;
+}
+.meta-row {
+  display: flex; flex-wrap: wrap; gap: 0.5rem 1.6rem;
+  margin-top: 2.2rem; padding-top: 1.2rem;
+  border-top: 1px solid var(--line);
+  font-family: var(--mono); font-size: var(--step--1);
+  color: var(--slate-dim);
+}
+.meta-row b { color: var(--fg); font-weight: 600; }
+
+/* ── placar ──────────────────────────────────────────────── */
+.scoreboard {
+  display: grid; gap: 1px; background: var(--line);
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  border: 1px solid var(--line); border-radius: 3px;
+  margin: 2.5rem 0 0; overflow: hidden;
+}
+.tile { background: var(--card); padding: 1.15rem 1.25rem; }
+.tile .n {
+  font-family: var(--mono); font-size: var(--step-2); font-weight: 600;
+  letter-spacing: -0.04em; font-variant-numeric: tabular-nums; display: block;
+  line-height: 1.1;
+}
+.tile .k {
+  font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--slate-dim); margin-top: 0.4rem; display: block;
+}
+.tile.is-crit .n { color: var(--crit); }
+.tile.is-bug  .n { color: var(--bug); }
+
+/* ── seções ──────────────────────────────────────────────── */
+section { padding: clamp(3rem, 7vw, 5.5rem) 0 0; }
+.section-head { margin-bottom: 2rem; }
+.section-head p { color: var(--fg-soft); max-width: 62ch; margin-top: 0.9rem; }
+
+/* ── controle antes/depois ───────────────────────────────── */
+.switcher {
+  position: sticky; top: 0; z-index: 60;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+  padding: 0.7rem 0;
+  margin-bottom: 1.75rem;
+}
+.switcher-inner { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; }
+.seg {
+  display: inline-flex; padding: 3px; gap: 3px;
+  border: 1px solid var(--line); border-radius: 3px; background: var(--card);
+}
+.seg button {
+  font-family: var(--mono); font-size: var(--step--1); font-weight: 600;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 0.5rem 1.1rem; border: 0; border-radius: 2px;
+  background: transparent; color: var(--fg-soft); cursor: pointer;
+}
+.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.seg button:focus-visible { outline: 2px solid var(--fix); outline-offset: 2px; }
+.switch-note { font-family: var(--mono); font-size: var(--step--1); color: var(--slate-dim); margin: 0; }
+@media (max-width: 720px) { .switch-note .hint { display: none; } }
+.switch-note b { color: var(--bug); font-weight: 600; }
+[data-mode="after"] .switch-note b { color: var(--fix); }
+
+/* ── palco da réplica ────────────────────────────────────── */
+.stage {
+  border: 1px solid var(--line); border-radius: 4px; overflow: hidden;
+  background: #f7f7f7; position: relative;
+}
+.stage-bar {
+  display: flex; align-items: center; gap: 0.6rem;
+  padding: 0.5rem 0.85rem; background: var(--card);
+  border-bottom: 1px solid var(--line);
+  font-family: var(--mono); font-size: 0.7rem; color: var(--slate-dim);
+}
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--line); flex: none; }
+.stage-bar .url { color: var(--fg-soft); }
+.stage-bar .live {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 0.35rem;
+  letter-spacing: 0.1em; text-transform: uppercase; font-size: 0.62rem;
+}
+.stage-bar .live::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--bug);
+}
+[data-mode="after"] .stage-bar .live::before { background: var(--fix); }
+
+/* ═════════════════════════════════════════════════════════
+   RÉPLICA iFOOD. Tokens medidos da página real em 29/07/2026
+   ═════════════════════════════════════════════════════════ */
+.if {
+  --if-red:      #ea1d2c;
+  --if-red-dark: #b2050e;
+  --if-grey:     #717171;
+  --if-border:   #b1b1b1;
+  --if-panel-bd: #414143;
+  --if-page:     #f7f7f7;
+  font-family: var(--sans);
+  color: #000;
+  background: var(--if-page);
+}
+
+/* O banner. No modo ANTES o clipper reproduz o overflow:hidden
+   da <section> ancestral que decapita o popover. */
+.if-clip { position: relative; }
+[data-mode="before"] .if-clip { overflow: hidden; }
+[data-mode="after"]  .if-clip { overflow: visible; }
+
+/* A section de resultados também tem overflow:hidden no original.
+   É ela que decapita o tooltip por cima. */
+.if-results { position: relative; }
+[data-mode="before"] .if-results { overflow: hidden; }
+[data-mode="after"]  .if-results { overflow: visible; }
+
+.if-banner { background: var(--if-red-dark); padding: 48px 0; }
+.if-inner { width: min(100% - 4rem, 1100px); margin-inline: auto; }
+.if-h1 {
+  font-family: var(--sans);
+  font-size: 40px; font-weight: 500; line-height: 50px;
+  letter-spacing: -0.8px; color: #fff; margin: 0;
+}
+.if-h2 { font-size: 22.4px; font-weight: 500; color: #fff; margin: 8px 0 0; }
+.if-controls { display: flex; flex-wrap: wrap; gap: 30px; align-items: center; margin-top: 40px; }
+.if-search {
+  flex: 1 1 420px; min-width: 260px;
+  display: flex; align-items: center; gap: 14px;
+  border: 2px solid #fff; border-radius: 40px;
+  padding: 0 22px; height: 53px; color: #fff;
+}
+.if-search input {
+  flex: 1; background: none; border: 0; color: #fff;
+  font-size: 22.08px; font-family: inherit; min-width: 0;
+}
+.if-search input::placeholder { color: #fff; opacity: 1; }
+.if-search input:focus { outline: none; }
+.if-search svg { flex: none; }
+.if-filters { display: flex; flex-wrap: wrap; gap: 30px; }
+
+/* Gatilho do filtro */
+.if-field { position: relative; }
+.if-trigger {
+  width: 208px; height: 53px;
+  background: #fff; border: 2px solid var(--if-border); border-radius: 40px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 12px 0 22px; text-align: left; cursor: pointer;
+  font-family: inherit; color: #000;
+}
+/* ANTES: era <input> sem font-size, herdou 13.3333px do user-agent */
+[data-mode="before"] .if-trigger .lbl { font-size: 13.3333px; font-weight: 400; }
+[data-mode="after"]  .if-trigger .lbl { font-size: 16px; font-weight: 500; }
+.if-trigger .lbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.if-trigger .arw { flex: none; transition: transform 0.18s ease; color: #000; }
+.if-trigger[aria-expanded="true"] .arw { transform: rotate(180deg); }
+[data-mode="after"] .if-trigger:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+[data-mode="after"] .if-trigger[aria-expanded="true"] { border-color: var(--if-red); }
+.if-count {
+  flex: none; min-width: 22px; height: 22px; padding: 0 6px;
+  border-radius: 11px; background: var(--if-red); color: #fff;
+  font-size: 12px; font-weight: 700; display: none;
+  align-items: center; justify-content: center; margin-left: 8px;
+}
+.if-count.on { display: inline-flex; }
+
+/* Painel no ANTES: absolute dentro do clipper, ul travado em 160px */
+.if-panel {
+  background: #fff; z-index: 10;
+}
+[data-mode="before"] .if-panel {
+  position: absolute; top: calc(100% + 12px); left: 0;
+  width: 204px; max-height: 231px; padding: 24px;
+  border: 2px solid var(--if-panel-bd); border-radius: 40px;
+  box-shadow: none;
+  visibility: hidden;
+}
+[data-mode="before"] .if-panel.open { visibility: visible; }
+[data-mode="before"] .if-list { max-height: 160px; overflow-y: scroll; }
+
+/* DEPOIS: fixed, posicionado por getBoundingClientRect, escapa
+   de qualquer ancestral com overflow:hidden */
+[data-mode="after"] .if-panel {
+  position: fixed; width: 288px; padding: 8px;
+  border: 1px solid var(--if-border); border-radius: 16px;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.18), 0 2px 6px rgba(0,0,0,0.08);
+  display: none; flex-direction: column;
+}
+[data-mode="after"] .if-panel.open { display: flex; }
+[data-mode="after"] .if-list { overflow-y: auto; overscroll-behavior: contain; }
+
+.if-list { list-style: none; margin: 0; padding: 0; }
+.if-opt {
+  display: flex; align-items: center; gap: 12px;
+  cursor: pointer; user-select: none;
+}
+[data-mode="before"] .if-opt { height: 49px; }
+[data-mode="after"] .if-opt {
+  min-height: 44px; padding: 0 12px; border-radius: 10px;
+  font-size: 15px;
+}
+[data-mode="after"] .if-opt:hover { background: #f2f2f2; }
+[data-mode="after"] .if-opt.cursor { background: #f2f2f2; box-shadow: inset 0 0 0 2px var(--if-red); }
+.if-opt .box {
+  flex: none; width: 24px; height: 24px;
+  border: 2px solid var(--if-grey); border-radius: 4px;
+  background: #fff; position: relative;
+}
+.if-opt[aria-selected="true"] .box, .if-opt.sel .box {
+  background: var(--if-red); border-color: var(--if-red);
+}
+.if-opt[aria-selected="true"] .box::after, .if-opt.sel .box::after {
+  content: ""; position: absolute; inset: 0;
+  background: no-repeat center/13px url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8.5l3.6 3.6L13.5 4.5"/></svg>');
+}
+.if-opt .txt { font-size: 14px; color: var(--if-grey); }
+[data-mode="after"] .if-opt .txt { font-size: 15px; color: #1a1a1a; }
+[data-mode="after"] .if-opt .txt small { color: var(--if-grey); font-size: 13px; }
+
+/* extras só do DEPOIS */
+.if-panel-search { padding: 4px 4px 8px; display: none; }
+[data-mode="after"] .if-panel-search.on { display: block; }
+.if-panel-search input {
+  width: 100%; height: 40px; padding: 0 12px;
+  border: 1px solid var(--if-border); border-radius: 10px;
+  font-family: inherit; font-size: 15px;
+}
+.if-panel-search input:focus { outline: 2px solid var(--if-red); outline-offset: -1px; border-color: var(--if-red); }
+.if-group {
+  font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--if-grey); font-weight: 700;
+  padding: 12px 12px 4px;
+}
+.if-empty { padding: 16px 12px; font-size: 14px; color: var(--if-grey); }
+
+/* Chips e contador: só existem no DEPOIS */
+.if-applied { display: none; }
+[data-mode="after"] .if-applied.on {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 24px;
+}
+.if-chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: #fff; color: var(--if-red-dark);
+  border-radius: 20px; padding: 6px 8px 6px 14px;
+  font-size: 14px; font-weight: 700;
+}
+.if-chip button {
+  width: 22px; height: 22px; border-radius: 50%; border: 0; cursor: pointer;
+  background: rgba(178,5,14,0.1); color: var(--if-red-dark);
+  font-size: 15px; line-height: 1; display: grid; place-items: center; padding: 0;
+}
+.if-chip button:hover { background: rgba(178,5,14,0.2); }
+.if-clear-all {
+  background: none; border: 0; color: #fff; cursor: pointer;
+  font-family: inherit; font-size: 14px; font-weight: 700;
+  text-decoration: underline; text-underline-offset: 3px; padding: 6px;
+}
+
+/* Barra de resultados */
+.if-resbar {
+  display: flex; flex-wrap: wrap; gap: 16px; align-items: center;
+  padding: 28px 0 0; justify-content: flex-end;
+}
+[data-mode="after"] .if-resbar { justify-content: space-between; }
+.if-total { display: none; font-size: 18px; font-weight: 700; color: #1a1a1a; }
+[data-mode="after"] .if-total { display: block; }
+.if-total span { color: var(--if-red); }
+.if-sorts { display: flex; gap: 24px; align-items: center; }
+
+/* Os ícones ficam como são, porque é a linguagem visual da marca.
+   O que muda é o tooltip, que hoje é recortado. */
+.if-sort {
+  position: relative;
+  width: 45px; height: 45px; border: 0; background: none; cursor: pointer;
+  color: var(--if-red); display: grid; place-items: center; border-radius: 50%;
+}
+[data-mode="after"] .if-sort:hover { background: rgba(234,29,44,0.08); }
+[data-mode="after"] .if-sort[aria-pressed="true"] { background: var(--if-red); color: #fff; }
+[data-mode="after"] .if-sort:focus-visible { outline: 3px solid var(--if-red-dark); outline-offset: 2px; }
+
+/* ANTES: absolute com bottom:100%, sobe além do topo da section
+   de resultados, que tem overflow:hidden, e é decapitado. */
+.if-tip {
+  background: #373d3f; color: #fff; text-align: center;
+  border-radius: 4px; z-index: 5; pointer-events: none;
+}
+[data-mode="before"] .if-tip {
+  position: absolute; bottom: 100%; left: -57.5px; right: -57.5px;
+  width: 160px; padding: 16px; margin-bottom: 10px;
+  visibility: hidden; font-size: 0.75rem; line-height: 16px;
+}
+[data-mode="before"] .if-sort:hover .if-tip { visibility: visible; }
+[data-mode="before"] .if-tip::after {
+  content: ""; position: absolute; top: 100%; left: 50%; margin-left: -5px;
+  border-width: 5px; border-style: solid;
+  border-color: #373d3f transparent transparent;
+}
+
+/* DEPOIS: fixed, posicionado por script. Nenhum ancestral corta,
+   e abre para baixo, onde há fundo claro e espaço livre. */
+[data-mode="after"] .if-tip {
+  position: fixed; width: max-content; max-width: 220px;
+  padding: 8px 12px; font-size: 13px; line-height: 18px; font-weight: 500;
+  opacity: 0; visibility: hidden;
+  transition: opacity 0.12s ease;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.22);
+}
+[data-mode="after"] .if-tip.show { opacity: 1; visibility: visible; }
+[data-mode="after"] .if-tip::after {
+  content: ""; position: absolute; bottom: 100%; left: 50%; margin-left: -5px;
+  border-width: 5px; border-style: solid;
+  border-color: transparent transparent #373d3f;
+}
+[data-mode="after"] .if-tip.flip::after {
+  bottom: auto; top: 100%;
+  border-color: #373d3f transparent transparent;
+}
+
+/* Cards */
+.if-grid {
+  list-style: none; margin: 0; padding: 32px 0 48px;
+  display: grid; gap: 24px;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+}
+.if-card {
+  background: #fff; border-radius: 10px;
+  box-shadow: 0 2px 20px rgba(0,0,0,0.15);
+}
+.if-card > a {
+  display: flex; flex-direction: column; gap: 12px;
+  padding: 24px; text-decoration: none; height: 100%;
+  border-radius: 10px;
+}
+[data-mode="after"] .if-card { transition: transform 0.16s ease, box-shadow 0.16s ease; }
+[data-mode="after"] .if-card:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(0,0,0,0.18); }
+[data-mode="after"] .if-card > a:focus-visible { outline: 3px solid var(--if-red); outline-offset: 2px; }
+.if-card .sen { font-size: 18px; font-weight: 700; color: var(--if-grey); }
+.if-card .ttl { font-size: 32px; font-weight: 700; color: var(--if-red); line-height: 1.1; }
+.if-card .loc { font-size: 18px; font-weight: 500; color: var(--if-grey); }
+.if-card .cta {
+  margin-top: auto; padding-top: 12px;
+  display: inline-flex; align-items: center; gap: 8px; align-self: flex-end;
+  font-size: 18px; font-weight: 700; color: var(--if-red);
+}
+[data-mode="after"] .if-card .cta { color: var(--if-red-dark); }
+
+/* Card do DEPOIS: preenche o <ul> que já existe vazio no DOM real */
+.if-card .tags { display: none; }
+[data-mode="after"] .if-card .tags {
+  display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0;
+}
+.if-card .tags li {
+  font-size: 12px; font-weight: 700; letter-spacing: 0.02em;
+  padding: 4px 10px; border-radius: 12px;
+  background: #f2f2f2; color: #3d3d3d;
+}
+.if-card .tags li.remote { background: #e7f4ec; color: #1a6b3c; }
+.if-card .tags li.hybrid { background: #eef1fa; color: #2c3e8f; }
+.if-card .tags li.onsite { background: #fdf0e6; color: #8a4b12; }
+[data-mode="after"] .if-card .sen { font-size: 13px; letter-spacing: 0.09em; text-transform: uppercase; }
+[data-mode="after"] .if-card .ttl { font-size: 22px; line-height: 1.25; }
+[data-mode="after"] .if-card .loc { font-size: 15px; }
+/* Paginação: existe só no DEPOIS */
+.if-pager { display: none; }
+[data-mode="after"] .if-pager.on {
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  padding: 8px 0 56px;
+}
+.if-pager nav { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.if-page {
+  min-width: 44px; height: 44px; padding: 0 12px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 22px; border: 1px solid var(--if-border); background: #fff;
+  font-family: inherit; font-size: 15px; font-weight: 700; color: #1a1a1a;
+  cursor: pointer; font-variant-numeric: tabular-nums;
+}
+.if-page:hover:not(.off):not(.current) { border-color: var(--if-red); color: var(--if-red); }
+.if-page:focus-visible { outline: 3px solid var(--if-red-dark); outline-offset: 2px; }
+.if-page.current {
+  background: var(--if-red); border-color: var(--if-red); color: #fff; cursor: default;
+}
+.if-page.off { opacity: 0.4; cursor: not-allowed; }
+.if-page.gap { border: 0; background: none; min-width: 24px; padding: 0; color: var(--if-grey); }
+.if-pager-info {
+  margin: 0; font-size: 14px; color: var(--if-grey); font-variant-numeric: tabular-nums;
+}
+.if-total em {
+  display: block; font-style: normal; font-size: 14px; font-weight: 500;
+  color: var(--if-grey); margin-top: 2px;
+}
+/* marca a senioridade que foi lida do título porque o campo veio vazio */
+.if-card .sen .inferred {
+  font-style: normal; font-size: 10px; font-weight: 700; letter-spacing: 0.04em;
+  margin-left: 6px; padding: 2px 6px; border-radius: 8px;
+  background: #fdf0e6; color: #8a4b12; text-transform: none; vertical-align: 1px;
+}
+.if-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ── anotações de medida ─────────────────────────────────── */
+.annot {
+  position: absolute; z-index: 40; pointer-events: none;
+  font-family: var(--mono); font-size: 11px; font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.annot.cut {
+  left: 0; right: 0; border-top: 2px dashed var(--bug);
+  display: none;
+}
+[data-mode="before"] .annot.cut { display: block; }
+.annot.cut span {
+  position: absolute; left: 24px; top: 8px;
+  background: var(--bug); color: #fff; padding: 3px 8px; border-radius: 2px;
+  white-space: nowrap; max-width: calc(100% - 48px); overflow: hidden;
+  text-overflow: ellipsis;
+}
+.annot.cut span::before { content: "▲ "; }
+
+/* ── catálogo de achados ─────────────────────────────────── */
+.findings { display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 3px; overflow: hidden; }
+.finding {
+  background: var(--card); padding: 1.3rem 1.4rem;
+  display: grid; grid-template-columns: auto 1fr; gap: 0.5rem 1.1rem;
+  align-items: start;
+}
+.finding .fid {
+  font-family: var(--mono); font-size: 0.7rem; font-weight: 600;
+  letter-spacing: 0.06em; color: var(--slate-dim);
+  padding-top: 0.28rem; font-variant-numeric: tabular-nums;
+}
+.finding h3 { font-size: var(--step-0); grid-column: 2; }
+.finding .sev {
+  grid-column: 2; justify-self: start;
+  font-family: var(--mono); font-size: 0.6rem; font-weight: 700;
+  letter-spacing: 0.13em; text-transform: uppercase;
+  padding: 0.18rem 0.5rem; border-radius: 2px;
+}
+.sev-crit { background: var(--crit-bg); color: var(--crit); }
+.sev-alto { background: var(--bug-bg); color: var(--bug); }
+.sev-med  { background: var(--line-soft); color: var(--fg-soft); }
+.sev-baixo{ background: var(--line-soft); color: var(--slate-dim); }
+.finding .body { grid-column: 2; }
+.finding .body p { margin: 0.5rem 0 0; color: var(--fg-soft); font-size: var(--step--1); line-height: 1.6; }
+.finding .body p.ev { color: var(--fg); }
+.finding .body .fix-line {
+  margin-top: 0.7rem; padding-left: 0.8rem;
+  border-left: 2px solid var(--fix); color: var(--fg);
+  font-size: var(--step--1);
+}
+.finding .body .fix-line b { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--fix); display: block; margin-bottom: 0.15rem; }
+code {
+  font-family: var(--mono); font-size: 0.86em;
+  background: var(--line-soft); padding: 0.1em 0.36em; border-radius: 2px;
+  overflow-wrap: break-word;
+}
+
+/* ── blocos de código ────────────────────────────────────── */
+.code {
+  background: var(--card); border: 1px solid var(--line); border-radius: 3px;
+  overflow: hidden; margin: 1.6rem 0;
+}
+.code header {
+  display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;
+  padding: 0.55rem 0.9rem; border-bottom: 1px solid var(--line);
+  font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--slate-dim);
+}
+.code header .tag {
+  padding: 0.1rem 0.45rem; border-radius: 2px; font-weight: 700; font-size: 0.6rem;
+}
+.code header .tag.b { background: var(--bug-bg); color: var(--bug); }
+.code header .tag.a { background: var(--fix-bg); color: var(--fix); }
+.code pre {
+  margin: 0; padding: 1rem 0.9rem; overflow-x: auto;
+  font-family: var(--mono); font-size: 0.78rem; line-height: 1.65;
+  tab-size: 2;
+}
+/* em telas estreitas a fonte cede um pouco para o código caber sem
+   rolagem lateral: ler código pulando de lado é pior que ler menor */
+@media (max-width: 700px) {
+  .code pre { font-size: 0.72rem; padding: 0.85rem 0.7rem; }
+}
+@media (max-width: 460px) {
+  .code pre { font-size: 0.66rem; padding: 0.75rem 0.6rem; line-height: 1.6; }
+}
+.code pre .del { color: var(--crit); }
+.code pre .add { color: var(--fix); }
+.code pre .cmt { color: var(--slate-dim); font-style: italic; }
+.code-pair { display: grid; gap: 1.2rem; grid-template-columns: 1fr; }
+@media (min-width: 900px) { .code-pair { grid-template-columns: 1fr 1fr; } .code-pair .code { margin: 0; } }
+
+.callout {
+  border: 1px solid var(--line); border-left: 3px solid var(--fix);
+  background: var(--card); border-radius: 3px;
+  padding: 1.1rem 1.3rem; margin: 1.8rem 0;
+  font-size: var(--step--1); color: var(--fg-soft);
+}
+.callout b { color: var(--fg); }
+.callout.warn { border-left-color: var(--bug); }
+
+table { width: 100%; border-collapse: collapse; font-size: var(--step--1); }
+.table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 3px; }
+th, td {
+  text-align: left; padding: 0.7rem 0.9rem;
+  border-bottom: 1px solid var(--line-soft); vertical-align: top;
+  overflow-wrap: break-word;
+}
+td.num { hyphens: none; }
+@media (max-width: 700px) {
+  table { font-size: 0.76rem; }
+  th, td { padding: 0.55rem 0.6rem; }
+  td.num { white-space: normal; }
+}
+/* Abaixo de 560px a tabela empilha em blocos: rolar de lado para ler uma
+   linha é pior que ler a linha inteira de cima para baixo. */
+@media (max-width: 560px) {
+  .table-scroll { overflow-x: visible; border: 0; }
+  table, tbody, tr, td { display: block; width: 100%; }
+  thead { display: none; }
+  tr {
+    border: 1px solid var(--line); border-radius: 3px;
+    background: var(--card); padding: 0.7rem 0.85rem; margin-bottom: 0.6rem;
+  }
+  td { border: 0; padding: 0.2rem 0; }
+  td::before {
+    content: attr(data-label);
+    display: block;
+    font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--slate-dim);
+    margin-bottom: 0.1rem;
+  }
+  td[data-label=""]::before { display: none; }
+  td:first-child { font-weight: 700; }
+}
+th { font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--slate-dim); background: var(--card); }
+tr:last-child td { border-bottom: 0; }
+td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+footer {
+  margin-top: clamp(4rem, 9vw, 7rem); padding: 2.5rem 0 4rem;
+  border-top: 1px solid var(--line);
+  font-family: var(--mono); font-size: var(--step--1); color: var(--slate-dim);
+}
+footer .sig { color: var(--fg); font-weight: 600; }
+footer a { color: var(--fix); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+
+.note { font-family: var(--mono); font-size: 0.7rem; color: var(--slate-dim); margin-top: 0.9rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+@media (max-width: 620px) {
+  .if-h1 { font-size: 30px; line-height: 38px; }
+  .if-h2 { font-size: 18px; }
+  .if-inner { width: calc(100% - 2.5rem); }
+  .if-controls { gap: 18px; }
+  .if-filters { gap: 18px; width: 100%; }
+  .if-trigger { width: 100%; }
+  .if-field { flex: 1 1 100%; }
+  .if-card .ttl { font-size: 24px; }
+  .finding { grid-template-columns: 1fr; }
+  .finding h3, .finding .sev, .finding .body { grid-column: 1; }
+}
+</style>
+
+<header class="masthead wrap">
+  <p class="eyebrow">Auditoria de interface · carreiras.ifood.com.br/jobs</p>
+  <h1>O filtro que esconde as vagas</h1>
+  <p class="lede">
+    Filtrar por "Sênior" na página de vagas do iFood devolve 19 resultados. Existem 28.
+    As 9 que faltam são vagas sênior de engenharia com o campo de senioridade vazio, e o
+    filtro não as mostra a ninguém. Esse é o achado mais grave; o mais visível é outro:
+    o filtro de senioridade exibe <strong>uma</strong> das cinco opções, e mesmo essa
+    aparece cortada ao meio.
+    Não é um problema de layout: é uma <code>&lt;section&gt;</code> com
+    <code>overflow: hidden</code> três níveis acima do componente. A mesma causa
+    também engole o tooltip dos botões de ordenação, no sentido oposto. Este documento
+    mostra os defeitos reproduzidos, a causa raiz de cada um dos 19 achados, e a
+    correção rodando ao lado.
+  </p>
+  <div class="meta-row">
+    <span>Inspecionado em <b>29 jul 2026</b></span>
+    <span>Método: <b>Chromium 1440×900 + 390×844</b></span>
+    <span>Achados: <b>19</b></span>
+    <span>Autoria: <b>Pedro</b></span>
+  </div>
+
+  <div class="scoreboard">
+    <div class="tile is-crit">
+      <span class="n">19<span style="color:var(--slate-dim);font-size:0.5em">/28</span></span>
+      <span class="k">vagas sênior que o filtro mostra</span>
+    </div>
+    <div class="tile is-crit">
+      <span class="n">1<span style="color:var(--slate-dim);font-size:0.5em">/5</span></span>
+      <span class="k">opções visíveis</span>
+    </div>
+    <div class="tile is-crit"><span class="n">116px</span><span class="k">painel decapitado</span></div>
+    <div class="tile is-crit"><span class="n">30px</span><span class="k">tooltip decapitado</span></div>
+    <div class="tile is-bug"><span class="n">4</span><span class="k">grafias de "Osasco"</span></div>
+    <div class="tile is-bug"><span class="n">0</span><span class="k">teclas que operam o filtro</span></div>
+    <div class="tile"><span class="n">85<span style="color:var(--slate-dim);font-size:0.5em"> → 6</span></span><span class="k">vagas, sem aviso</span></div>
+    <div class="tile is-bug"><span class="n">13,1</span><span class="k">telas de rolagem</span></div>
+  </div>
+</header>
+
+<section class="wide" id="demo">
+  <div class="section-head wrap" style="width:100%;max-width:74ch;margin-inline:0">
+    <p class="eyebrow">01 · O defeito e a correção</p>
+    <h2>Não é um mockup. É o componente rodando.</h2>
+    <p>
+      No modo <b>ANTES</b> os bugs estão reproduzidos estruturalmente, com o mesmo
+      <code>overflow: hidden</code>, o mesmo <code>max-height: 160px</code> e o mesmo
+      gatilho que só sabe abrir. Clique em "Senioridade" duas vezes e ele não fecha,
+      exatamente como no site. Troque para <b>DEPOIS</b> e opere o mesmo filtro
+      corrigido, inclusive pelo teclado.
+    </p>
+    <p>
+      As 85 vagas são as reais, capturadas da página, <b>incluindo as 11 com o campo de
+      senioridade vazio</b>. Vale fazer este teste: marque "Sênior" no <b>ANTES</b> e veja
+      19 resultados; marque a mesma opção no <b>DEPOIS</b> e veja 28. As 9 a mais vêm com
+      uma marca "do título", e são exatamente as que o site esconde hoje.
+    </p>
+  </div>
+
+  <div class="switcher">
+    <div class="switcher-inner">
+      <div class="seg" role="group" aria-label="Comparar versões">
+        <button type="button" data-set="before" aria-pressed="true">Antes</button>
+        <button type="button" data-set="after" aria-pressed="false">Depois</button>
+      </div>
+      <p class="switch-note" id="switchNote"><b>● Bugs ativos</b>. Clique duas vezes no filtro</p>
+    </div>
+  </div>
+
+  <div class="stage" id="stage" data-mode="before">
+    <div class="stage-bar">
+      <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span class="url">carreiras.ifood.com.br/jobs/</span>
+      <span class="live" id="liveTag">réplica ao vivo</span>
+    </div>
+
+    <div class="if">
+      <div class="if-clip" id="clip">
+        <div class="if-banner">
+          <div class="if-inner">
+            <h1 class="if-h1">Você tem fome de quê?</h1>
+            <p class="if-h2">Venha alimentar o futuro do mundo com a gente!</p>
+
+            <div class="if-controls">
+              <div class="if-search">
+                <svg width="26" height="26" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/></svg>
+                <input type="text" placeholder="Buscar vagas" aria-label="Buscar vagas" id="q">
+                <svg width="26" height="26" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8z"/></svg>
+              </div>
+              <div class="if-filters" id="filters"></div>
+            </div>
+
+            <div class="if-applied" id="applied"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="if-results" id="results">
+        <div class="if-inner">
+            <div class="if-resbar">
+            <p class="if-total" id="total"></p>
+            <div class="if-sorts" id="sorts"></div>
+          </div>
+          <p class="if-sr" role="status" aria-live="polite" id="srStatus"></p>
+          <h2 class="if-sr" id="resultsTop">Resultados</h2>
+          <ul class="if-grid" id="grid"></ul>
+          <div class="if-pager" id="pager"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- fora do clipper, senão a própria anotação seria recortada -->
+    <div class="annot cut" id="cutLine"><span>overflow:hidden corta aqui: o painel por baixo, o tooltip por cima</span></div>
+  </div>
+  <p class="note wrap" style="margin-inline:0">
+    Réplica construída a partir dos valores computados da página real: <code>#B2050E</code>,
+    <code>#EA1D2C</code>, <code>#717171</code>, raio 40px nos campos, card com raio 10px e
+    sombra <code>0 2px 20px rgba(0,0,0,.15)</code>. A fonte original (sulSans, proprietária do
+    iFood) não pode ser embutida aqui, então esta réplica usa a fonte do sistema.
+    As 85 vagas são as reais da página. Área e modelo de trabalho nos cards do DEPOIS são
+    ilustrativos: esses campos existem no ATS, não no HTML público. A senioridade é o dado
+    cru, incluindo os 11 campos vazios.
+  </p>
+</section>
+
+<section class="wrap" id="raiz">
+  <div class="section-head">
+    <p class="eyebrow">02 · Causa raiz</p>
+    <h2>Os dois bugs que você sente têm três linhas de causa</h2>
+  </div>
+
+  <h3>O painel decapitado</h3>
+  <p>
+    O popover é <code>position: absolute</code> dentro do banner. Três níveis acima
+    dele existe uma <code>&lt;section&gt;</code> com <code>overflow: hidden</code> que
+    termina em <code>y = 448px</code>, o pixel exato onde o vermelho acaba. O painel
+    quer ocupar até <code>y = 564px</code>. O navegador corta os 116px que sobram, e é
+    por isso que o card "morre na metade do banner".
+  </p>
+  <p>
+    Some a isso um segundo teto: a lista tem <code>max-height: 160px</code> para
+    <code>scrollHeight: 245px</code>. Mesmo sem o clipping, um terço da lista já
+    exigiria rolagem, e isso em cinco itens.
+  </p>
+
+  <div class="code-pair">
+    <div class="code">
+      <header><span class="tag b">antes</span> popover preso no fluxo</header>
+<pre><span class="cmt">/* ancestral, 3 níveis acima */</span>
+section.sc-byRegH {
+  <span class="del">overflow: hidden;</span>   <span class="cmt">← corta aqui</span>
+}
+
+.if-panel {
+  <span class="del">position: absolute;</span>
+  max-height: 231px;
+}
+.if-list {
+  <span class="del">max-height: 160px;</span>  <span class="cmt">← 245px de conteúdo</span>
+  overflow-y: scroll;
+}</pre>
+    </div>
+    <div class="code">
+      <header><span class="tag a">depois</span> popover fora do fluxo</header>
+<pre><span class="cmt">/* nada muda no ancestral */</span>
+
+.if-panel {
+  <span class="add">position: fixed;</span>  <span class="cmt">← imune a overflow</span>
+}
+
+<span class="cmt">// altura vem do espaço real na tela</span>
+const r = trigger.getBoundingClientRect();
+const below = innerHeight - r.bottom - 16;
+const above = r.top - 16;
+const flip  = below &lt; 240 && above &gt; below;
+
+panel.style.top = flip
+  ? <span class="add">(r.top - h - 8) + 'px'</span>
+  : <span class="add">(r.bottom + 8) + 'px'</span>;
+panel.style.<span class="add">maxHeight</span> =
+  Math.min(<span class="add">flip ? above : below</span>, 420) + 'px';</pre>
+    </div>
+  </div>
+
+  <h3 style="margin-top:2.5rem">O tooltip decapitado: a mesma falha, ao contrário</h3>
+  <p>
+    Os botões de ordenação não têm texto: quem descobre o que eles fazem é o tooltip.
+    E o tooltip usa exatamente o mesmo padrão do popover:
+    <code>position: absolute</code> dentro de um container com
+    <code>overflow: hidden</code>. Com <code>bottom: 100%</code> e
+    <code>margin-bottom: 10px</code> ele sobe 58px acima do botão, mas o botão está a
+    28px do topo da <code>&lt;section&gt;</code> de resultados. Os 30px que sobram são
+    cortados, e a linha de texto está dentro deles.
+  </p>
+  <p>
+    O resultado é o pior possível: o tooltip <b>aparece</b>, então o usuário sabe que
+    algo respondeu ao mouse, mas o que ele vê é uma tarja cinza vazia atravessando a
+    borda do banner. A informação que justifica o componente existir é justamente a
+    que se perde.
+  </p>
+
+  <div class="code-pair">
+    <div class="code">
+      <header><span class="tag b">antes</span> sobe e bate no teto do container</header>
+<pre>.tooltip { position: relative; }
+
+.tooltip .tooltiptext {
+  <span class="del">position: absolute;</span>
+  <span class="del">bottom: 100%;</span>       <span class="cmt">← sobe 58px</span>
+  margin-bottom: 10px;
+  <span class="del">width: 160px;</span>       <span class="cmt">← texto ocupa 100</span>
+  <span class="del">padding: 16px;</span>
+  visibility: hidden;
+  z-index: 5;
+}
+.tooltip<span class="del">:hover</span> .tooltiptext {
+  visibility: visible;      <span class="cmt">← só hover</span>
+}</pre>
+    </div>
+    <div class="code">
+      <header><span class="tag a">depois</span> ancorado na viewport, abre pra baixo</header>
+<pre>.if-tip {
+  <span class="add">position: fixed;</span>
+  <span class="add">width: max-content;</span>
+  max-width: 220px;
+  padding: 8px 12px;
+}
+
+<span class="cmt">// abre abaixo: fundo claro, espaço livre</span>
+const r = btn.getBoundingClientRect();
+const fits = r.bottom + 10 + h
+             &lt;= innerHeight - 8;
+tip.style.top = <span class="add">fits</span>
+  ? (r.bottom + 10) + 'px'
+  : (r.top - h - 10) + 'px';
+
+<span class="cmt">// e responde ao teclado também</span>
+btn.addEventListener(<span class="add">'focus'</span>, place);</pre>
+    </div>
+  </div>
+
+  <div class="callout">
+    <b>Por que <code>fixed</code> resolve.</b> Um elemento <code>absolute</code> é
+    posicionado, e também recortado, pelo ancestral posicionado mais próximo, então herda
+    todo <code>overflow: hidden</code> do caminho. Um elemento <code>fixed</code> se
+    ancora na viewport: nenhum ancestral pode cortá-lo. O preço é que ele não
+    acompanha a rolagem sozinho, o que se paga com um listener de
+    <code>scroll</code> e <code>resize</code> que recalcula a posição, ou, em código
+    novo, com a API nativa de <code>popover</code>. A correção não toca em uma linha
+    do CSS do banner, e vale para os dois casos: o mesmo ajuste conserta o dropdown e o
+    tooltip. Mas trocar o esquema de posicionamento tem armadilhas concretas neste
+    código específico, e elas estão na seção 06.
+  </div>
+
+  <h3 style="margin-top:2.5rem">O reclique que não fecha</h3>
+  <p>
+    O gatilho tem dois handlers, e os dois só sabem abrir. O <code>onFocus</code>
+    abre, o <code>onClick</code> abre de novo. Quem fecha é um terceiro handler, que
+    vive só na setinha, e esse sim é um toggle de verdade. Daí a assimetria exata que
+    você percebeu: o rótulo abre e nunca fecha, a seta faz as duas coisas.
+  </p>
+  <p>
+    O <code>onFocus</code> tem um efeito colateral pior: quem navega por
+    <kbd>Tab</kbd> abre o painel sem querer, só de passar por ele.
+  </p>
+
+  <div class="code-pair">
+    <div class="code">
+      <header><span class="tag b">antes</span> três handlers, duas lógicas</header>
+<pre>&lt;input
+  <span class="del">readOnly</span>
+  value={label}
+  <span class="del">onClick={() =&gt; setOpen(true)}</span>
+  <span class="del">onFocus={() =&gt; setOpen(true)}</span>
+/&gt;
+&lt;Arrow
+  <span class="del">onClick={() =&gt; setOpen(!open)}</span>
+/&gt;
+
+<span class="cmt">// clique 1 no rótulo → true</span>
+<span class="cmt">// clique 2 no rótulo → true (!)</span>
+<span class="cmt">// clique na seta    → alterna</span></pre>
+    </div>
+    <div class="code">
+      <header><span class="tag a">depois</span> um botão, um handler</header>
+<pre>&lt;button
+  type="button"
+  <span class="add">aria-expanded={open}</span>
+  <span class="add">aria-haspopup="listbox"</span>
+  <span class="add">aria-controls={listId}</span>
+  <span class="add">onClick={() =&gt; setOpen(o =&gt; !o)}</span>
+&gt;
+  <span class="add">&lt;span&gt;{label}&lt;/span&gt;</span>
+  {n &gt; 0 && <span class="add">&lt;Badge&gt;{n}&lt;/Badge&gt;</span>}
+  &lt;Arrow aria-hidden /&gt;
+&lt;/button&gt;
+
+<span class="cmt">// a seta é decorativa: o botão</span>
+<span class="cmt">// inteiro já é a área de clique</span></pre>
+    </div>
+  </div>
+
+  <div class="callout warn">
+    <b>A troca de <code>&lt;input readonly&gt;</code> por <code>&lt;button&gt;</code>
+    conserta cinco achados de uma vez.</b> Some a assimetria do toggle
+    (F-04), some a abertura acidental por <kbd>Tab</kbd> (F-08), aparece
+    <code>aria-expanded</code> para o leitor de tela (F-06), o teclado passa a
+    funcionar de graça, já que <kbd>Enter</kbd> e <kbd>Espaço</kbd> ativam botões
+    nativamente (F-07), e o rótulo deixa de ser o <code>value</code> do campo, então
+    para de desaparecer quando o usuário seleciona algo (F-09). São os cinco degraus
+    de 1 a 2 da tabela da seção 07.
+  </div>
+</section>
+
+<section class="wrap" id="achados">
+  <div class="section-head">
+    <p class="eyebrow">03 · Catálogo</p>
+    <h2>19 achados</h2>
+    <p>
+      Cada um foi reproduzido em navegador e tem evidência medida. Os IDs são
+      estáveis para referência em conversa ou ticket.
+    </p>
+  </div>
+
+  <div class="findings">
+
+    <article class="finding">
+      <span class="fid">F-01</span>
+      <span class="sev sev-crit">crítico</span>
+      <h3>O filtro esconde 9 vagas sênior de engenharia</h3>
+      <div class="body">
+        <p class="ev">
+          <b>11 das 85 vagas têm o campo de senioridade vazio.</b> Não ausente do
+          markup: presente e vazio, um <code>&lt;h4&gt;&lt;/h4&gt;</code> que renderiza
+          sem conteúdo. Em 9 delas a senioridade está escrita no título, com todas as
+          letras: "Senior Backend Software Engineer", "Software Engineer Sênior",
+          "Sr Software Engineer - QA", "Threat Intelligence Senior Analyst".
+        </p>
+        <p class="ev">
+          A consequência foi medida clicando no filtro real: <b>filtrar por "Sênior"
+          retorna 19 vagas, e nenhuma dessas 9 está entre elas.</b> Existem 28 vagas
+          sênior na página. O filtro entrega 19. Um engenheiro sênior que usa o filtro
+          para o que ele serve não fica sabendo que 9 vagas sênior de engenharia
+          existem, porque o campo está vazio, não porque a vaga não seja dele.
+        </p>
+        <p>
+          Todas as 11 são de tecnologia: Backend, Cybersecurity, Data Security,
+          Application Security, Android, QA, Threat Intelligence. É a área onde a
+          disputa por candidato é mais acirrada, e é a que o filtro esconde.
+        </p>
+        <p>
+          Este é o único achado desta lista em que o defeito não incomoda o usuário: ele
+          <b>engana</b>. Nos outros dezesseis a pessoa vê que algo está estranho e
+          contorna. Aqui a página responde com uma lista que parece completa, e não é.
+          Por isso está acima do popover recortado.
+        </p>
+        <p class="fix-line"><b>correção</b>
+          Na origem, preencher o campo no ATS, que é onde o problema nasce. Na camada de
+          exibição, um <i>fallback</i>: quando o campo vier vazio, ler a senioridade do
+          título. A informação já está lá, escrita por quem publicou a vaga. É o que o
+          DEPOIS faz, e é por isso que ele encontra 28 onde o site encontra 19. As vagas
+          recuperadas assim ganham uma marca "do título", porque um dado inferido não
+          deve se passar por dado confirmado.
+        </p>
+      </div>
+    </article>
+
+    <article class="finding">
+      <span class="fid">F-02</span>
+      <span class="sev sev-crit">crítico</span>
+      <h3>Painel do filtro é recortado pelo banner</h3>
+      <div class="body">
+        <p class="ev">Medido: <code>&lt;section&gt;</code> ancestral com <code>overflow:hidden</code> termina em <code>y=448</code>; o painel vai até <code>y=564</code>. <b>116px cortados.</b> Resultado: 1 de 5 senioridades visível no desktop, 3 de 5 no mobile, e a primeira aparece cortada na horizontal.</p>
+        <p class="fix-line"><b>correção</b><code>position: fixed</code> com coordenadas do <code>getBoundingClientRect()</code> do gatilho, <code>max-height</code> derivada do espaço livre na viewport e inversão para cima quando não couber embaixo. Não altera o CSS do banner.</p>
+      </div>
+    </article>
+
+    <article class="finding">
+      <span class="fid">F-03</span>
+      <span class="sev sev-crit">crítico</span>
+      <h3>O tooltip da ordenação é decapitado pela mesma causa do F-02</h3>
+      <div class="body">
+        <p class="ev">
+          O tooltip usa <code>position: absolute</code> com <code>bottom: 100%</code> e
+          <code>margin-bottom: 10px</code>, o que o coloca 58px acima do botão. Mas os
+          botões ficam a 28px do topo da <code>&lt;section&gt;</code> de resultados, que
+          também tem <code>overflow: hidden</code>. Medido: o tooltip ocupa
+          <code>y=418→466</code>, o clipper começa em <code>y=448</code>.
+          <b>30 dos 48px são cortados, e a linha de texto está dentro dos 30.</b>
+          Ao passar o mouse, o que aparece é uma tarja cinza vazia sobre o banner vermelho.
+        </p>
+        <p>
+          É a mesma falha do F-02 espelhada: o mesmo padrão de <code>absolute</code> dentro
+          de container com <code>overflow: hidden</code> corta o dropdown <b>por baixo</b> e
+          o tooltip <b>por cima</b>. Dois componentes diferentes, uma causa.
+        </p>
+        <p class="fix-line"><b>correção</b>
+          Os ícones ficam como estão, porque são a linguagem visual da marca e funcionam. Só o
+          tooltip vira <code>position: fixed</code> com coordenadas calculadas, abrindo
+          para baixo, onde há fundo claro e espaço livre. Nenhum ancestral consegue
+          recortá-lo. De passagem: <code>width: 160px</code> fixo com
+          <code>padding: 16px</code> vira largura pelo conteúdo e respiro de 8×12px, porque
+          "Ordem alfabética" ocupa 100px numa caixa de 160.
+        </p>
+      </div>
+    </article>
+
+    <article class="finding">
+      <span class="fid">F-04</span>
+      <span class="sev sev-crit">crítico</span>
+      <h3>Clicar no rótulo abre mas nunca fecha</h3>
+      <div class="body">
+        <p class="ev">O gatilho tem <code>onClick</code> e <code>onFocus</code>, ambos executando o equivalente a <code>setOpen(true)</code>. O único toggle real está no <code>onClick</code> da setinha. Verificado: 1º clique abre, 2º clique mantém aberto, clique na seta fecha.</p>
+        <p class="fix-line"><b>correção</b>Um <code>&lt;button&gt;</code> com um único <code>onClick={() => setOpen(o => !o)}</code>. Remover o <code>onFocus</code>.</p>
+      </div>
+    </article>
+
+    <article class="finding">
+      <span class="fid">F-05</span>
+      <span class="sev sev-crit">crítico</span>
+      <h3>Filtros não aparecem na URL</h3>
+      <div class="body">
+        <p class="ev">Após aplicar um filtro, <code>location.search</code> continua vazio. Consequências: a busca filtrada não pode ser compartilhada nem linkada, <kbd>F5</kbd> descarta a seleção e o botão "voltar" do navegador não desfaz o filtro.</p>
+        <p class="fix-line"><b>correção</b><code>history.replaceState</code> sincronizando <code>?senioridade=pleno,senior&amp;local=sp</code>, e leitura desses parâmetros na montagem. É o achado com maior efeito prático: recrutador volta a poder mandar link de busca pronta.</p>
+      </div>
+    </article>
+
+    <article class="finding">
+      <span class="fid">F-06</span>
+      <span class="sev sev-alto">alto</span>
+      <h3>Gatilho é <code>&lt;input readonly&gt;</code>, não um botão</h3>
+      <div class="body">
+        <p class="ev">Sem <code>role</code>, sem <code>aria-expanded</code>, sem <code>aria-haspopup</code>, sem <code>aria-controls</code>. A lista é um <code>&lt;ul&gt;</code> sem <code>role="listbox"</code>. Um leitor de tela anuncia "campo de texto, somente leitura, Senioridade". Não há como saber que existe um menu ali, nem se ele está aberto.</p>
+        <p class="fix-line"><b>correção</b><code>&lt;button role="combobox" aria-expanded aria-haspopup="listbox" aria-controls&gt;</code> + <code>&lt;ul role="listbox" aria-multiselectable="true"&gt;</code> com <code>role="option"</code> e <code>aria-selected</code> nos itens.</p>
+      </div>
+    </article>
+
+    <article class="finding">
+      <span class="fid">F-07</span>
+      <span class="sev sev-alto">alto</span>
+      <h3>Teclado não opera o filtro</h3>
+      <div class="body">
+        <p class="ev">Com foco no gatilho, <kbd>Enter</kbd>, <kbd>Espaço</kbd> e <kbd>↓</kbd> não produzem efeito: o estado <code>open</code> não muda. Não há navegação por setas entre as opções nem <kbd>Esc</kbd> para fechar. A única forma de alcançar as opções é continuar tabulando até cair nos checkboxes.</p>
+        <p class="fix-line"><b>correção</b><kbd>Enter</kbd>/<kbd>Espaço</kbd>/<kbd>↓</kbd> abrem, <kbd>↑↓</kbd> movem o cursor, <kbd>Espaço</kbd> marca, <kbd>Home</kbd>/<kbd>End</kbd> vão aos extremos, <kbd>Esc</kbd> fecha e devolve o foco ao gatilho. Com <code>&lt;button&gt;</code>, metade disso é comportamento nativo.</p>
+      </div>
+    </article>
+
+    <article class="finding">
+      <span class="fid">F-08</span>
+      <span class="sev sev-alto">alto</span>
+      <h3><code>onFocus</code> abre o painel sem intenção do usuário</h3>
+      <div class="body">
+        <p class="ev">O gatilho abre ao receber foco. Quem navega por <kbd>Tab</kbd> (posição 15 na ordem de tabulação) abre o painel só de passar por ele, e o painel cobre o conteúdo seguinte.</p>
+        <p class="fix-line"><b>correção</b>Remover o <code>onFocus</code>. Abertura é ação explícita: clique, <kbd>Enter</kbd>, <kbd>Espaço</kbd> ou <kbd>↓</kbd>.</p>
+      </div>
+    </article>
+
+    <article class="finding">
+      <span class="fid">F-09</span>
+      <span class="sev sev-alto">alto</span>
+      <h3>O rótulo do campo é o próprio valor</h3>
+      <div class="body">
+        <p class="ev">O <code>value</code> do input começa como <code>"Senioridade"</code>, ou seja, o rótulo está fazendo papel de valor. Ao marcar "Pleno", o <code>value</code> passa a <code>"Pleno"</code> e a palavra "Senioridade" desaparece da tela. Com filtro aplicado, o usuário não tem como saber a que dimensão aquele campo se refere.</p>
+        <p class="fix-line"><b>correção</b>Rótulo permanente no botão + contador: <code>Senioridade&nbsp;·&nbsp;2</code>. O que foi escolhido aparece nos chips abaixo, não em cima do rótulo.</p>
+      </div>
+    </article>
+
+    <article class="finding">
+      <span class="fid">F-10</span>
+      <span class="sev sev-alto">alto</span>
+      <h3>Nenhum contador de resultados</h3>
+      <div class="body">
+        <p class="ev">A página lista 85 vagas. Ao marcar "Pleno", passa a 6. Não há em nenhum lugar da tela um número dizendo quantas vagas existem, antes ou depois. O usuário não sabe se filtrou demais, e quem usa leitor de tela não recebe aviso algum de que a lista mudou.</p>
+        <p class="fix-line"><b>correção</b>Contador visível, <code>6 vagas encontradas</code>, dentro de uma região <code>role="status" aria-live="polite"</code>, que anuncia a mudança sem interromper.</p>
+      </div>
+    </article>
+
+    <article class="finding">
+      <span class="fid">F-11</span>
+      <span class="sev sev-alto">alto</span>
+      <h3>Sem chips de filtro ativo e sem "limpar filtros"</h3>
+      <div class="body">
+        <p class="ev">Nenhum elemento de chip, tag ou badge no DOM, e nenhum texto de "limpar". Para remover um filtro é preciso reabrir o dropdown certo, rolar até o item e desmarcar. Com dois filtros aplicados em dimensões diferentes, não há visão do que está ativo.</p>
+        <p class="fix-line"><b>correção</b>Chips removíveis logo abaixo dos campos, cada um com botão de remover próprio, mais um "limpar tudo" quando houver dois ou mais.</p>
+      </div>
+    </article>
+
+    <article class="finding">
+      <span class="fid">F-12</span>
+      <span class="sev sev-alto">alto</span>
+      <h3>Ícones de ordenação sem rótulo em português e sem estado</h3>
+      <div class="body">
+        <p class="ev">
+          Os dois botões têm <code>aria-label</code> em inglês numa página em português:
+          <code>"ascending alphabetical sort order"</code> e
+          <code>"ascending calendar sort order"</code>. Nenhum tem
+          <code>aria-pressed</code>, então não há como saber, nem olhando nem por leitor
+          de tela, qual ordenação está aplicada. E o tooltip responde só a
+          <code>:hover</code>: com <code>visibility: hidden</code> mantido no
+          <code>:focus</code>, quem navega por teclado nunca vê o rótulo.
+        </p>
+        <p>
+          Como o controle é só ícone, sem texto visível, esses três atributos são a única
+          forma de descobrir o que o botão faz. É o que torna o achado mais grave do que
+          parece.
+        </p>
+        <p class="fix-line"><b>correção</b>
+          <code>aria-label</code> em português, <code>aria-pressed</code> refletindo o
+          estado, destaque visual no botão ativo, e o tooltip aparecendo também no
+          <code>:focus-visible</code>. São três linhas de CSS e um atributo.
+        </p>
+      </div>
+    </article>
+
+    <article class="finding">
+      <span class="fid">F-13</span>
+      <span class="sev sev-alto">alto</span>
+      <h3>Os 85 cards são entregues de uma vez, sem paginação</h3>
+      <div class="body">
+        <p class="ev">
+          Não existe paginação, nem "carregar mais", nem virtualização da lista. Medido
+          nesta página: <b>85 cards, 11.791px de altura, 13,1 telas de rolagem</b> numa
+          janela de 900px. A lista de vagas responde por <b>1.190 dos 1.654 elementos do
+          DOM</b>, ou seja, 72% da página inteira é a lista. O HTML final soma
+          <b>898KB</b>.
+        </p>
+        <p class="ev">
+          Some a isso o F-19, dos níveis de cabeçalho usados como tamanho de fonte:
+          cada card contribui com três, o que dá <b>344 cabeçalhos na página</b>. Quem
+          navega por cabeçalhos com leitor de tela recebe uma lista de 344 itens para
+          percorrer.
+        </p>
+        <p>
+          Em conexão boa e desktop isso passa. O problema aparece em 3G, em aparelho
+          antigo e em plano de dados limitado, que é uma parcela grande de quem procura
+          emprego. E interage com o F-10: sem contador, a pessoa não tem como saber se
+          rolar mais vale a pena.
+        </p>
+        <p class="fix-line"><b>correção</b>
+          Paginação de 12 por página, com a faixa exibida no contador
+          ("mostrando 1 a 12"), <code>aria-current="page"</code> no número atual,
+          <code>&lt;nav aria-label&gt;</code> em volta, elipse em vez de uma régua de
+          oito botões, alvos de 44px e retorno à página 1 sempre que um filtro muda.
+          Isso levou a altura do grid de <b>11.262px para 1.384px</b>.
+        </p>
+        <p>
+          E um detalhe que decide se a paginação parece sólida ou trôpega: na troca de
+          página, <b>nada deve rolar</b>. Levar a tela ao topo da lista com
+          <code>scrollIntoView</code> parece atencioso, mas nesta página sobe 1.004px e
+          tira o paginador do campo de visão: a pessoa clica num botão e o botão foge.
+          O correto é o oposto, <b>compensar a mudança de altura do grid para que o
+          controle fique parado no mesmo pixel</b>, e devolver o foco ao mesmo botão,
+          para dar pra avançar várias páginas seguidas. Quem troca de página está olhando
+          o paginador, e o aviso de que a lista mudou já vem do <code>aria-live</code>.
+        </p>
+      </div>
+    </article>
+
+    <article class="finding">
+      <span class="fid">F-14</span>
+      <span class="sev sev-med">médio</span>
+      <h3>Dados de localidade duplicados e inconsistentes</h3>
+      <div class="body">
+        <p class="ev">Das 32 opções: <b>4 grafias de Osasco</b> (<code>Osasco, São Paulo, Brasil</code>, <code>Osasco, Sao Paulo, Brazil</code>, <code>Osasco, São Paulo, Brazil</code>, <code>Osasco,São Paulo, Brasil</code>, sendo a última sem espaço após a vírgula), <b>4 de São Paulo</b>, além de <code>Remote</code> e <code>Remoto</code> como entradas separadas. "Brazil" e "Brasil" se alternam, e vários nomes vêm sem acento (<code>Belem</code>, <code>Para</code>, <code>Maranhao</code>).</p>
+        <p class="fix-line"><b>correção</b>Normalizar na origem (ATS) e, na camada de exibição, agrupar por chave canônica <code>cidade+UF</code> com acentuação correta e sigla de estado. O usuário passa a ver "Osasco, SP" uma única vez.</p>
+      </div>
+    </article>
+
+    <article class="finding">
+      <span class="fid">F-15</span>
+      <span class="sev sev-med">médio</span>
+      <h3>32 localidades sem busca, numa lista de 160px</h3>
+      <div class="body">
+        <p class="ev">O mesmo <code>max-height: 160px</code> do filtro de senioridade se aplica ao de localidade, que tem 32 itens. Aproximadamente três visíveis por vez, sem campo de busca e sem agrupamento, e ainda cortado pelo banner (F-02).</p>
+        <p class="fix-line"><b>correção</b>Campo de busca dentro do painel a partir de ~10 opções, itens agrupados (Remoto / Nacional / por estado) e altura calculada pelo espaço disponível.</p>
+      </div>
+    </article>
+
+    <article class="finding">
+      <span class="fid">F-16</span>
+      <span class="sev sev-med">médio</span>
+      <h3>Senioridades fora de ordem</h3>
+      <div class="body">
+        <p class="ev">A ordem exibida é <code>Pleno, Sênior, Júnior, Especialista, Gerente</code>, que não é alfabética nem por progressão de carreira. "Júnior" aparece depois de "Sênior". A ordem parece vir da resposta da API sem tratamento.</p>
+        <p class="fix-line"><b>correção</b>Ordenar por peso de carreira explícito no cliente (<code>Estágio → Júnior → Pleno → Sênior → Especialista → Gerente</code>), sem depender da ordem que a API devolver.</p>
+      </div>
+    </article>
+
+    <article class="finding">
+      <span class="fid">F-17</span>
+      <span class="sev sev-baixo">baixo</span>
+      <h3>Gatilho com a fonte padrão do navegador</h3>
+      <div class="body">
+        <p class="ev">O texto "Senioridade" computa <code>font-size: 13.3333px</code>. Esse valor é o padrão que o user-agent aplica a <code>&lt;input&gt;</code>, ou seja, ninguém definiu tamanho de fonte ali. O campo herdou a família da marca mas não o tamanho, e acabou <b>menor que os próprios itens da lista</b> (14px), dentro de um controle de 53px de altura.</p>
+        <p class="fix-line"><b>correção</b>Definir explicitamente na escala de tipografia do design system. 16px no gatilho resolve e, em iOS, evita o zoom automático em campos abaixo de 16px.</p>
+      </div>
+    </article>
+
+    <article class="finding">
+      <span class="fid">F-18</span>
+      <span class="sev sev-baixo">baixo</span>
+      <h3>"Ver vaga" fica 0,04 abaixo do contraste AA</h3>
+      <div class="body">
+        <p class="ev">O CTA usa <code>#EA1D2C</code> sobre branco a 18px bold. A razão de contraste é <b>4,46:1</b>; a WCAG 2.1 AA exige 4,5:1 para texto normal. 18px bold equivale a 13,5pt, logo não alcança o limite de "texto grande" (14pt bold = 18,66px) que permitiria 3:1. Falha por margem mínima, mas falha.</p>
+        <p class="fix-line"><b>correção</b>Usar o vermelho escuro que já existe na marca, <code>#B2050E</code> (6,6:1), em textos pequenos sobre branco, reservando <code>#EA1D2C</code> para títulos grandes e preenchimentos. É o que a réplica do DEPOIS faz.</p>
+      </div>
+    </article>
+
+    <article class="finding">
+      <span class="fid">F-19</span>
+      <span class="sev sev-baixo">baixo</span>
+      <h3>Um <code>&lt;ul&gt;</code> vazio em todos os 85 cards</h3>
+      <div class="body">
+        <p class="ev">Cada card contém <code>&lt;ul class="sc-gonwCD iajIgj"&gt;&lt;/ul&gt;</code>: presente, renderizado e sem nenhum filho. É um slot de tags que foi construído e nunca alimentado. O card exibe hoje quatro informações: senioridade, título, localidade e "Ver vaga".</p>
+        <p class="fix-line"><b>correção</b>Preencher o slot que já existe com o modelo de trabalho. Não é um componente novo, é usar o espaço que o próprio código já reservou.</p>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<section class="wrap" id="cards">
+  <div class="section-head">
+    <p class="eyebrow">04 · Os cards</p>
+    <h2>A informação que o card não consegue dar</h2>
+    <p>
+      O card atual diz senioridade, título, localidade e "Ver vaga". Boa parte do que
+      um candidato quer saber já está ali, e vale dizer isso com clareza: a área
+      normalmente se deduz do próprio título, porque "Analista de BI SR" ou "Analista
+      Contábil Pleno" carregam a área no nome. Nesses casos, uma tag de área seria
+      repetição.
+    </p>
+    <p>
+      Só que existe uma informação que o card <b>não</b> consegue dar, e ela não é
+      dedutível de nada do que está na tela: <b>o modelo de trabalho</b>. "São Paulo,
+      Brazil" não diz se a pessoa vai ao escritório todos os dias, dois dias por semana
+      ou nunca. E "Brasil", que aparece em boa parte das vagas, é ainda mais ambíguo:
+      pode significar remoto de qualquer lugar do país, ou apenas que o time não
+      preencheu a cidade.
+    </p>
+    <p>
+      Esse é o campo que muda a decisão de se candidatar, e é o único que estou
+      propondo acrescentar de fato. O detalhe que fecha o argumento é que o slot para
+      isso <b>já está no HTML</b>, vazio, nos 85 cards.
+    </p>
+  </div>
+
+  <div class="code">
+    <header><span class="tag b">antes</span> markup real de um card, com o slot ocioso <span style="text-transform:none;letter-spacing:0">(linhas quebradas para caber)</span></header>
+<pre>&lt;a href="/job/8633197002/"
+   title=" Executivo(a) de Contas
+           Estratégicas III - (Farmer)"&gt;
+  &lt;div&gt;
+    <span class="cmt">&lt;!-- existe, renderiza, vazio --&gt;</span>
+    <span class="del">&lt;ul class="sc-gonwCD iajIgj"&gt;&lt;/ul&gt;</span>
+    &lt;h4&gt;Júnior&lt;/h4&gt;
+  &lt;/div&gt;
+  &lt;div&gt;
+    &lt;h3&gt; Executivo(a) de Contas
+         Estratégicas III - (Farmer)&lt;/h3&gt;
+    &lt;h5&gt;Manaus, Amazonas, Brazil&lt;/h5&gt;
+  &lt;/div&gt;
+  &lt;div&gt;&lt;h5&gt;&lt;div&gt;
+    &lt;span&gt;Ver vaga&lt;/span&gt;&lt;svg/&gt;
+  &lt;/div&gt;&lt;/h5&gt;&lt;/div&gt;
+&lt;/a&gt;</pre>
+  </div>
+
+  <p>
+    Duas observações de estrutura no mesmo trecho. O título da vaga é um
+    <code>&lt;h3&gt;</code>, a senioridade um <code>&lt;h4&gt;</code> e a cidade um
+    <code>&lt;h5&gt;</code>: níveis de cabeçalho sendo usados como tamanhos de fonte, não
+    como hierarquia de documento. Um leitor de tela navegando por cabeçalhos ouve 344
+    entradas nesta página. E o <code>title</code> do link começa com um espaço, o mesmo
+    espaço que aparece antes do texto do <code>&lt;h3&gt;</code>, sobra de
+    interpolação que não foi limpa.
+  </p>
+
+  <div class="callout">
+    <b>O que muda no card do DEPOIS.</b> A senioridade vira um rótulo discreto em caixa
+    alta, porque a 18px bold ela competia com o título. O título cai de 32px para 22px e
+    ganha espaço para respirar em duas linhas. O slot vazio recebe o modelo de trabalho,
+    colorido para varredura rápida (remoto, híbrido, presencial), mais a área, que
+    incluí porque em títulos como "Executivo(a) de Contas Estratégicas III" ela não é
+    óbvia. E o link ganha um <code>aria-label</code> descritivo, porque hoje a página
+    tem 85 links cujo texto acessível termina igual em "Ver vaga". A moldura, o raio de
+    10px e a sombra originais ficam como estão: o card continua sendo um card do iFood.
+  </div>
+
+  <p class="note">
+    Use o controle Antes/Depois no topo para comparar os dois cards no lugar deles.
+  </p>
+</section>
+
+<section class="wrap" id="metodo">
+  <div class="section-head">
+    <p class="eyebrow">05 · Método</p>
+    <h2>Como cada número foi obtido</h2>
+    <p>
+      Nada aqui é impressão de uso. Os 19 achados foram medidos por script no navegador,
+      e cada um tem pelo menos uma linha abaixo, para que qualquer pessoa do time possa
+      repetir e conferir.
+    </p>
+  </div>
+
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>Achado</th><th>Como foi medido</th><th>Resultado</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="num" data-label="Achado">F-01</td>
+          <td data-label="Como foi medido"><code>textContent</code> do <code>&lt;h4&gt;</code> de senioridade nos 85 cards</td>
+          <td class="num" data-label="Resultado"><b>11 vazios</b> de 85</td>
+        </tr>
+        <tr>
+          <td class="num" data-label="Achado">F-01</td>
+          <td data-label="Como foi medido">Clique real em "Sênior" no filtro, comparando os títulos retornados com os 9 de campo vazio que dizem "Senior" no nome</td>
+          <td class="num" data-label="Resultado">19 de <b>28</b>; <b>0 das 9</b> aparecem</td>
+        </tr>
+        <tr>
+          <td class="num" data-label="Achado">F-02</td>
+          <td data-label="Como foi medido">Bounding box do <code>&lt;ul&gt;</code> comparado ao do ancestral com <code>overflow:hidden</code></td>
+          <td class="num" data-label="Resultado">564 − 448 = <b>116px</b></td>
+        </tr>
+        <tr>
+          <td class="num" data-label="Achado">F-02</td>
+          <td data-label="Como foi medido"><code>ul.scrollHeight</code> vs <code>ul.clientHeight</code></td>
+          <td class="num" data-label="Resultado">245 vs <b>160px</b></td>
+        </tr>
+        <tr>
+          <td class="num" data-label="Achado">F-02</td>
+          <td data-label="Como foi medido">Repetição completa em viewport de 390×844</td>
+          <td data-label="Resultado">3 de 5 visíveis, <b>pior</b></td>
+        </tr>
+        <tr>
+          <td class="num" data-label="Achado">F-03</td>
+          <td data-label="Como foi medido">Hover no botão, bounding box do tooltip vs. topo do ancestral com <code>overflow:hidden</code></td>
+          <td class="num" data-label="Resultado">448 − 418 = <b>30px cortados</b></td>
+        </tr>
+        <tr>
+          <td class="num" data-label="Achado">F-04</td>
+          <td data-label="Como foi medido">Dois cliques no gatilho, lendo <code>getComputedStyle(panel).visibility</code></td>
+          <td data-label="Resultado"><code>visible</code> → <b><code>visible</code></b></td>
+        </tr>
+        <tr>
+          <td class="num" data-label="Achado">F-04</td>
+          <td data-label="Como foi medido">Handlers React lidos das <code>__reactProps</code> do nó</td>
+          <td data-label="Resultado"><code>['onClick','onFocus']</code></td>
+        </tr>
+        <tr>
+          <td class="num" data-label="Achado">F-05</td>
+          <td data-label="Como foi medido"><code>location.search</code> após aplicar filtro</td>
+          <td data-label="Resultado"><b>vazio</b></td>
+        </tr>
+        <tr>
+          <td class="num" data-label="Achado">F-06</td>
+          <td data-label="Como foi medido"><code>role</code>, <code>aria-expanded</code>, <code>aria-haspopup</code> e <code>aria-controls</code> lidos do gatilho, e <code>role</code> da lista</td>
+          <td class="num" data-label="Resultado"><b>todos <code>null</code></b></td>
+        </tr>
+        <tr>
+          <td class="num" data-label="Achado">F-07</td>
+          <td data-label="Como foi medido"><kbd>Enter</kbd>, <kbd>Espaço</kbd>, <kbd>↓</kbd> com foco no gatilho</td>
+          <td data-label="Resultado"><b>nenhuma mudança de estado</b></td>
+        </tr>
+        <tr>
+          <td class="num" data-label="Achado">F-08</td>
+          <td data-label="Como foi medido">22 <kbd>Tab</kbd> a partir do topo, registrando <code>document.activeElement</code></td>
+          <td data-label="Resultado">gatilho na posição <b>15</b></td>
+        </tr>
+        <tr>
+          <td class="num" data-label="Achado">F-09</td>
+          <td data-label="Como foi medido"><code>value</code> do gatilho antes e depois de marcar "Pleno"</td>
+          <td class="num" data-label="Resultado">"Senioridade" → <b>"Pleno"</b></td>
+        </tr>
+        <tr>
+          <td class="num" data-label="Achado">F-10</td>
+          <td data-label="Como foi medido">Contagem de cards antes e depois de marcar "Pleno"</td>
+          <td class="num" data-label="Resultado">85 → <b>6</b></td>
+        </tr>
+        <tr>
+          <td class="num" data-label="Achado">F-11</td>
+          <td data-label="Como foi medido">Busca no DOM por elemento de chip, tag ou badge, e por texto de "limpar"</td>
+          <td class="num" data-label="Resultado"><b>nenhum</b> encontrado</td>
+        </tr>
+        <tr>
+          <td class="num" data-label="Achado">F-12</td>
+          <td data-label="Como foi medido"><code>getComputedStyle(tooltip).visibility</code> com o botão em foco por teclado</td>
+          <td data-label="Resultado"><b><code>hidden</code></b></td>
+        </tr>
+        <tr>
+          <td class="num" data-label="Achado">F-13</td>
+          <td data-label="Como foi medido">Contagem de elementos via <code>TreeWalker</code> na lista de vagas vs. no documento</td>
+          <td class="num" data-label="Resultado">1.190 de 1.654 = <b>72%</b></td>
+        </tr>
+        <tr>
+          <td class="num" data-label="Achado">F-13</td>
+          <td data-label="Como foi medido"><code>scrollHeight</code> do documento dividido por <code>innerHeight</code></td>
+          <td class="num" data-label="Resultado"><b>13,1 telas</b></td>
+        </tr>
+        <tr>
+          <td class="num" data-label="Achado">F-13</td>
+          <td data-label="Como foi medido"><code>Blob([document.documentElement.outerHTML]).size</code></td>
+          <td class="num" data-label="Resultado"><b>898KB</b></td>
+        </tr>
+        <tr>
+          <td class="num" data-label="Achado">F-14</td>
+          <td data-label="Como foi medido"><code>textContent</code> de todos os <code>&lt;label&gt;</code> do filtro de localidade</td>
+          <td data-label="Resultado">32 opções, <b>10 redundantes</b></td>
+        </tr>
+        <tr>
+          <td class="num" data-label="Achado">F-15</td>
+          <td data-label="Como foi medido">Contagem de <code>&lt;label&gt;</code> no filtro de localidade e busca por campo de texto no painel</td>
+          <td class="num" data-label="Resultado">32 opções, <b>0 campos de busca</b></td>
+        </tr>
+        <tr>
+          <td class="num" data-label="Achado">F-16</td>
+          <td data-label="Como foi medido">Ordem dos <code>&lt;label&gt;</code> no filtro de senioridade</td>
+          <td class="num" data-label="Resultado">Pleno, Sênior, <b>Júnior</b>, …</td>
+        </tr>
+        <tr>
+          <td class="num" data-label="Achado">F-17</td>
+          <td data-label="Como foi medido"><code>getComputedStyle(trigger).fontSize</code></td>
+          <td class="num" data-label="Resultado"><b>13.3333px</b> (padrão do UA)</td>
+        </tr>
+        <tr>
+          <td class="num" data-label="Achado">F-18</td>
+          <td data-label="Como foi medido">Luminância relativa WCAG de <code>#EA1D2C</code> sobre <code>#FFFFFF</code></td>
+          <td class="num" data-label="Resultado"><b>4,46:1</b> (exigido 4,5)</td>
+        </tr>
+        <tr>
+          <td class="num" data-label="Achado">F-19</td>
+          <td data-label="Como foi medido"><code>children.length</code> do <code>&lt;ul&gt;</code> de tags em cada card</td>
+          <td class="num" data-label="Resultado"><b>0</b> em todos os 85</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout warn" style="margin-top:2rem">
+    <b>No mobile o problema é maior, e a correção é diferente.</b> Em 390px de
+    largura a lista cai para <code>max-height: 140px</code> com os mesmos 245px de
+    conteúdo, e o corte pelo banner continua. Mas em tela pequena a resposta certa não
+    é um popover melhor posicionado: é um <b>bottom sheet</b>, um painel ancorado na
+    base, com área de toque de 44px por item, que usa a largura inteira e não tem como
+    ser cortado por ancestral nenhum. É o que a réplica do DEPOIS faz abaixo de 620px;
+    reduza a janela para ver.
+  </div>
+</section>
+
+<section class="wrap" id="riscos">
+  <div class="section-head">
+    <p class="eyebrow">06 · Riscos de implementação</p>
+    <h2>O que quebra se a correção for aplicada do jeito óbvio</h2>
+    <p>
+      Trocar <code>absolute</code> por <code>fixed</code> parece uma linha. Não é. Os
+      quatro itens abaixo saíram de rodar a correção injetada no DOM de produção desta
+      página, não de teoria, e cada um deles é capaz de trocar o defeito atual por um
+      pior. Quem for aplicar precisa dos quatro.
+    </p>
+  </div>
+
+  <h3>1. A largura do painel não vem de <code>width</code></h3>
+  <p>
+    Esta é a armadilha principal, e é silenciosa. A regra do painel é:
+  </p>
+  <div class="code">
+    <header><span class="tag b">produção</span> a regra real do painel</header>
+<pre>.jDHjid {
+  position: absolute;
+  <span class="del">left: 0px;</span>
+  <span class="cmt">/* a largura nasce daqui, não de width */</span>
+  <span class="del">right: 0px;</span>
+  top: calc(100% + 12px);
+  max-height: 231px;
+  z-index: 10;
+  padding: 1.5rem;
+}</pre>
+  </div>
+  <p>
+    Não existe <code>width</code> declarada. Os 204px vêm de <code>left: 0</code> mais
+    <code>right: 0</code> medidos contra o pai, que tem 208px. No instante em que o
+    elemento passa a ser <code>fixed</code>, esse par de âncoras passa a se referir à
+    <b>viewport</b>: o painel esticou para <b>1424px</b> de largura, atravessando a tela
+    inteira.
+  </p>
+  <div class="callout warn">
+    <b>Duas linhas evitam isso, e nenhuma delas é óbvia.</b> É obrigatório congelar a
+    largura medida <i>antes</i> de trocar o posicionamento, e neutralizar o
+    <code>right</code> herdado:
+    <code>panel.style.width = medida + 'px'</code> e
+    <code>panel.style.right = 'auto'</code>. Sem as duas, a correção troca um bug de
+    recorte por um bug de layout maior: o painel passa a cobrir a tela inteira. Vale
+    reforçar porque é uma armadilha silenciosa, já que em ambiente de teste com largura
+    declarada explicitamente o problema não aparece.
+  </div>
+
+  <h3 style="margin-top:2.5rem">2. O <code>ul</code> tem um segundo teto de altura</h3>
+  <p>
+    Soltar o painel não basta: a lista interna tem <code>max-height: 160px</code>
+    própria, para 245px de conteúdo. Se só o painel for liberado, a lista continua
+    rolando dentro dele. As duas alturas precisam ser recalculadas juntas, descontando
+    os 24px de <code>padding</code> de cada lado.
+  </p>
+
+  <h3 style="margin-top:2.5rem">3. <code>fixed</code> descola do gatilho ao rolar</h3>
+  <p>
+    Medido nesta página: com o painel aberto e uma rolagem de 300px, o afastamento entre
+    gatilho e painel foi de <b>8px para 308px</b>. O painel fica parado enquanto o campo
+    desce. Um listener de <code>scroll</code> e <code>resize</code> que reposiciona não é
+    refinamento, é parte da correção. Sem ele, o resultado é pior que o defeito original.
+  </p>
+
+  <h3 style="margin-top:2.5rem">4. O cabeçalho tem <code>z-index: 100</code>, o painel tem 10</h3>
+  <p>
+    Enquanto o painel abre para baixo, isso não aparece. Mas quando não houver espaço
+    embaixo e ele precisar inverter para cima, os 10 perdem para os 100 do
+    <code>&lt;header&gt;</code>, que é <code>position: fixed</code>. Confirmei com
+    <code>elementFromPoint</code>: na sobreposição, quem ganha é o cabeçalho. O painel
+    precisa subir de camada junto com a mudança de posicionamento.
+  </p>
+
+  <h3 style="margin-top:2.5rem">E se o caminho fosse só remover o <code>overflow: hidden</code>?</h3>
+  <p>
+    Seria a correção mais curta, então testei. Soltar o <code>overflow</code> das duas
+    <code>&lt;section&gt;</code> não introduziu nenhum pixel de rolagem horizontal nesta
+    página, o que é um bom sinal. Ainda assim, não é por onde eu começaria, e o motivo é
+    de escopo: <b>um <code>overflow: hidden</code> nesse nível normalmente está contendo
+    alguma coisa</b>, seja uma animação de entrada, um decorativo que vaza ou um ajuste
+    para um navegador específico. Quem mantém o repositório sabe qual é o caso e pode
+    tomar essa decisão com segurança; de fora, a escolha prudente é outra. Mexer no
+    posicionamento do popover é local e afeta um componente. Mexer no
+    <code>overflow</code> de uma section afeta tudo que vive dentro dela, e o ganho é o
+    mesmo.
+  </p>
+
+  <h3 style="margin-top:2.5rem">Sobre trocar <code>&lt;input&gt;</code> por <code>&lt;button&gt;</code></h3>
+  <p>
+    Testei também esse risco visual. Criei um <code>&lt;button&gt;</code> com a mesma
+    classe do gatilho atual e comparei os estilos computados. Quase tudo se mantém, o que
+    é uma boa notícia: as regras da marca são baseadas em classe, não em seletor de
+    elemento, e a fonte já é aplicada por <code>body, button, input</code>. Só uma
+    propriedade divergiu, e ela é visível:
+  </p>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Propriedade</th><th><code>&lt;input readonly&gt;</code></th><th><code>&lt;button&gt;</code></th></tr></thead>
+      <tbody>
+        <tr><td data-label="Propriedade"><code>text-align</code></td><td class="num" data-label="&lt;input readonly&gt;">start</td><td class="num" data-label="&lt;button&gt;"><b>center</b></td></tr>
+        <tr><td data-label="Propriedade"><code>font-size</code></td><td class="num" data-label="&lt;input readonly&gt;">13.3333px</td><td class="num" data-label="&lt;button&gt;">13.3333px</td></tr>
+        <tr><td data-label="Propriedade"><code>padding</code></td><td class="num" data-label="&lt;input readonly&gt;">16px 0 16px 24px</td><td class="num" data-label="&lt;button&gt;">16px 0 16px 24px</td></tr>
+        <tr><td data-label="Propriedade"><code>background</code></td><td class="num" data-label="&lt;input readonly&gt;">transparent</td><td class="num" data-label="&lt;button&gt;">transparent</td></tr>
+        <tr><td data-label="Propriedade"><code>border</code></td><td class="num" data-label="&lt;input readonly&gt;">none</td><td class="num" data-label="&lt;button&gt;">none</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    Botão centraliza texto por padrão. Sem um <code>text-align: left</code> explícito, a
+    palavra "Senioridade" salta para o meio do campo. É uma linha de CSS, mas é a linha
+    que decide se a troca passa despercebida ou se alguém abre um ticket de regressão
+    visual.
+  </p>
+  <p>
+    Vale registrar também o que <b>não</b> é risco, porque foi a primeira coisa que
+    fui verificar: nenhum ancestral do filtro tem <code>transform</code>,
+    <code>filter</code>, <code>perspective</code>, <code>backdrop-filter</code>,
+    <code>will-change</code> ou <code>contain</code>. Qualquer um deles criaria um novo
+    bloco de contenção e faria o <code>fixed</code> se ancorar no ancestral em vez da
+    viewport, o que inviabilizaria a correção inteira. Verifiquei os 11 ancestrais dos
+    dois filtros e os 7 do botão de ordenação: estão limpos. A rolagem também é a
+    padrão, no elemento raiz, e o evento dispara no <code>window</code> normalmente.
+  </p>
+
+  <div class="callout">
+    <b>Resultado do teste em produção.</b> Com as quatro correções acima aplicadas, rodei
+    a medição no DOM real desta página: as opções totalmente visíveis foram de
+    <b>0 de 5 para 5 de 5</b>, com o painel mantendo os 204px originais, alinhado ao
+    gatilho e sem rolagem interna. A correção funciona, desde que os quatro pontos acima
+    entrem junto.
+  </div>
+</section>
+
+<section class="wrap" id="ordem">
+  <div class="section-head">
+    <p class="eyebrow">07 · Prioridade</p>
+    <h2>Em que ordem eu resolveria</h2>
+    <p>
+      Ordenado por relação entre impacto no candidato e custo de implementação, não por
+      severidade nominal. E dividido em degraus: o primeiro não altera nenhuma
+      propriedade visual, então pode ir sozinho, sem esperar decisão de design.
+    </p>
+  </div>
+
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Ordem</th><th>O quê</th><th>Achados</th><th>Esforço</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="num" data-label="Ordem">0</td>
+          <td data-label="O quê">
+            <b>Preencher a senioridade das 11 vagas no ATS</b>, e um <i>fallback</i> pelo
+            título na exibição enquanto isso não acontecer
+          </td>
+          <td class="num" data-label="Achados">F-01</td>
+          <td data-label="Esforço">trivial no ATS · <b>maior ganho da lista</b></td>
+        </tr>
+        <tr>
+          <td class="num" data-label="Ordem">1</td>
+          <td data-label="O quê">
+            <b>Só a lógica do toggle:</b> remover o <code>onFocus</code> e trocar
+            <code>setOpen(true)</code> por <code>setOpen(o =&gt; !o)</code> no
+            <code>onClick</code>. Não troca elemento, não toca CSS, não muda markup.
+          </td>
+          <td class="num" data-label="Achados">F-04, F-08</td>
+          <td data-label="Esforço">duas linhas · <b>zero risco visual</b></td>
+        </tr>
+        <tr>
+          <td class="num" data-label="Ordem">2</td>
+          <td data-label="O quê">
+            <code>&lt;input readonly&gt;</code> → <code>&lt;button role="combobox"&gt;</code>.
+            Exige <code>type="button"</code> (o campo está dentro de um
+            <code>&lt;form&gt;</code> com <code>onSubmit</code>) e
+            <code>text-align: left</code>
+          </td>
+          <td class="num" data-label="Achados">F-06, F-07, F-09</td>
+          <td data-label="Esforço">baixo · ver seção 06</td>
+        </tr>
+        <tr>
+          <td class="num" data-label="Ordem">3</td>
+          <td data-label="O quê">
+            Popover <b>e tooltip</b> para <code>position: fixed</code> com posição
+            calculada, largura congelada, <code>right: auto</code>, listener de
+            <code>scroll</code> e <code>z-index</code> acima de 100
+          </td>
+          <td class="num" data-label="Achados">F-02, F-03, F-15</td>
+          <td data-label="Esforço">baixo · <b>ver seção 06</b></td>
+        </tr>
+        <tr>
+          <td class="num" data-label="Ordem">4</td>
+          <td data-label="O quê">Contador de resultados em <code>aria-live</code> + chips + limpar</td>
+          <td class="num" data-label="Achados">F-10, F-11</td>
+          <td data-label="Esforço">médio</td>
+        </tr>
+        <tr>
+          <td class="num" data-label="Ordem">5</td>
+          <td data-label="O quê">Sincronizar filtros com a query string</td>
+          <td class="num" data-label="Achados">F-05</td>
+          <td data-label="Esforço">médio</td>
+        </tr>
+        <tr>
+          <td class="num" data-label="Ordem">6</td>
+          <td data-label="O quê">Normalizar localidades e ordenar senioridades</td>
+          <td class="num" data-label="Achados">F-14, F-16</td>
+          <td data-label="Esforço">médio · toca o ATS</td>
+        </tr>
+        <tr>
+          <td class="num" data-label="Ordem">7</td>
+          <td data-label="O quê">Bottom sheet abaixo de 620px</td>
+          <td class="num" data-label="Achados">F-02 (mobile)</td>
+          <td data-label="Esforço">médio</td>
+        </tr>
+        <tr>
+          <td class="num" data-label="Ordem">8</td>
+          <td data-label="O quê">Rótulos e estado da ordenação, contraste do CTA, fonte do gatilho</td>
+          <td class="num" data-label="Achados">F-12, F-17, F-18</td>
+          <td data-label="Esforço">baixo</td>
+        </tr>
+        <tr>
+          <td class="num" data-label="Ordem">9</td>
+          <td data-label="O quê">Enriquecer o card no slot que já existe</td>
+          <td class="num" data-label="Achados">F-19</td>
+          <td data-label="Esforço">médio · depende de campo no ATS</td>
+        </tr>
+        <tr>
+          <td class="num" data-label="Ordem">10</td>
+          <td data-label="O quê">Paginar a lista de 85 vagas</td>
+          <td class="num" data-label="Achados">F-13</td>
+          <td data-label="Esforço">médio</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p style="margin-top:1.8rem">
+    O degrau 0 não é código de front-end: é preencher um campo. E devolve 9 vagas sênior
+    de engenharia à visibilidade, o que provavelmente vale mais que todo o resto desta
+    lista somado. O degrau 1 mata o bug mais visível do filtro, o de clicar e não fechar,
+    em duas linhas que não têm como causar regressão visual. Somando os degraus 2 e 3 são
+    oito achados a mais, incluindo os mais graves de recorte, sem tocar em nenhuma outra
+    parte da página. Ainda é um pull request pequeno, mas merece revisão visual, pelos
+    motivos da seção anterior.
+  </p>
+</section>
+
+<footer class="wrap">
+  <p>
+    <span class="sig">Pedro</span>. Análise independente de UI/UX, sem vínculo com o iFood.
+  </p>
+  <p style="margin-top:1.2rem">
+    <a href="https://www.linkedin.com/in/pedrohsmoreno/" rel="noopener">linkedin.com/in/pedrohsmoreno</a>
+  </p>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var stage = document.getElementById('stage');
+  var mode = 'before';
+
+  /* ── dados ──────────────────────────────────────────────── */
+
+  // Senioridade: à esquerda a ordem real da API; à direita, por carreira.
+  var SEN_RAW = ['Pleno', 'Sênior', 'Júnior', 'Especialista', 'Gerente'];
+  var SEN_ORDER = ['Júnior', 'Pleno', 'Sênior', 'Especialista', 'Gerente'];
+
+  // Localidade: as 32 opções exatamente como a página entrega hoje.
+  var LOC_RAW = [
+    'Bauru, Sao Paulo, Brazil', 'Belem, Para, Brazil',
+    'Belo Horizonte, Minas Gerais, Brasil', 'Brasil',
+    'Brasilia, Federal District, Brazil', 'Campos dos Goytacazes, Rio De Janeiro, Brazil',
+    'Curitiba, Parana, Brazil', 'Dourados, Mato Grosso Do Sul, Brazil',
+    'Florianopolis, Santa Catarina, Brazil', 'Imperatriz, Maranhao, Brazil',
+    'Jaú, Sao Paulo, Brazil', 'Jundiai, Sao Paulo, Brazil',
+    'Manaus, Amazonas, Brazil', 'Osasco, São Paulo, Brasil',
+    'Osasco, Sao Paulo, Brazil', 'Osasco, São Paulo, Brazil',
+    'Osasco,São Paulo, Brasil', 'Paranaguá, Parana, Brazil',
+    'Ponta Grossa, Paraná, Brasil', 'Pouso Alegre, Minas Gerais, Brasil',
+    'Remote', 'Remoto', 'Ribeirao Preto, Sao Paulo, Brazil',
+    'Salvador, Bahia, Brazil', 'São Leopoldo, Rio Grande Do Sul, Brazil',
+    'São Paulo', 'São Paulo, Brazil', 'São Paulo, Sao Paulo, Brazil',
+    'São Paulo, São Paulo, Brazil', 'Teófilo Otoni, Minas Gerais, Brasil',
+    'Ubatuba, Sao Paulo, Brazil', 'Vitória da Conquista, Bahia, Brasil'
+  ];
+
+  // Mesmas localidades, normalizadas e agrupadas.
+  var LOC_CLEAN = [
+    { group: 'Trabalho remoto', items: [
+      { id: 'remoto', label: 'Remoto', hint: 'de qualquer lugar do Brasil' },
+      { id: 'brasil', label: 'Brasil', hint: 'sem cidade definida' }
+    ]},
+    { group: 'São Paulo', items: [
+      { id: 'sp-sao-paulo', label: 'São Paulo, SP' },
+      { id: 'sp-osasco', label: 'Osasco, SP' },
+      { id: 'sp-bauru', label: 'Bauru, SP' },
+      { id: 'sp-jau', label: 'Jaú, SP' },
+      { id: 'sp-jundiai', label: 'Jundiaí, SP' },
+      { id: 'sp-ribeirao', label: 'Ribeirão Preto, SP' },
+      { id: 'sp-ubatuba', label: 'Ubatuba, SP' }
+    ]},
+    { group: 'Minas Gerais', items: [
+      { id: 'mg-bh', label: 'Belo Horizonte, MG' },
+      { id: 'mg-pouso', label: 'Pouso Alegre, MG' },
+      { id: 'mg-teofilo', label: 'Teófilo Otoni, MG' }
+    ]},
+    { group: 'Paraná', items: [
+      { id: 'pr-curitiba', label: 'Curitiba, PR' },
+      { id: 'pr-paranagua', label: 'Paranaguá, PR' },
+      { id: 'pr-ponta-grossa', label: 'Ponta Grossa, PR' }
+    ]},
+    { group: 'Bahia', items: [
+      { id: 'ba-salvador', label: 'Salvador, BA' },
+      { id: 'ba-vitoria', label: 'Vitória da Conquista, BA' }
+    ]},
+    { group: 'Outros estados', items: [
+      { id: 'am-manaus', label: 'Manaus, AM' },
+      { id: 'df-brasilia', label: 'Brasília, DF' },
+      { id: 'ma-imperatriz', label: 'Imperatriz, MA' },
+      { id: 'ms-dourados', label: 'Dourados, MS' },
+      { id: 'pa-belem', label: 'Belém, PA' },
+      { id: 'rj-campos', label: 'Campos dos Goytacazes, RJ' },
+      { id: 'rs-sao-leopoldo', label: 'São Leopoldo, RS' },
+      { id: 'sc-florianopolis', label: 'Florianópolis, SC' }
+    ]}
+  ];
+
+  // As 85 vagas reais da página, capturadas em 29/07/2026.
+  // `sen` vem vazio em 11 delas, exatamente como o site entrega: é o F-02.
+  // area e model são ilustrativos (os campos existem no ATS, não no HTML público).
+  var JOBS = [
+    { sen: 'Júnior', ttl: 'Executivo(a) de Contas Estratégicas III - (Farmer)', loc: 'Manaus, Amazonas, Brazil', locClean: 'Manaus, AM', area: 'Comercial', model: 'onsite' },
+    { sen: 'Pleno', ttl: 'Analista Contábil Pleno (Afirmativa para Pessoas Negras)', loc: 'Brasil', locClean: 'Brasil', area: 'Finanças', model: 'remote' },
+    { sen: 'Sênior', ttl: 'Analista de BI SR - Drivers', loc: 'Brasil', locClean: 'Brasil', area: 'Dados', model: 'remote' },
+    { sen: 'Sênior', ttl: 'Analista de Inteligência de Mercado Sr', loc: 'São Paulo, Brazil', locClean: 'São Paulo, SP', area: 'Negócios', model: 'hybrid' },
+    { sen: 'Pleno', ttl: 'Analista de Marketing Pleno ( Vaga Afirmativa para Pessoas com Deficiência)', loc: 'São Paulo, Brazil', locClean: 'São Paulo, SP', area: 'Marketing', model: 'hybrid' },
+    { sen: 'Pleno', ttl: 'Analista de Negócios Pleno', loc: 'Brasil', locClean: 'Brasil', area: 'Engenharia', model: 'remote' },
+    { sen: 'Sênior', ttl: 'Analista de Negócios SR - RX Cancelamento', loc: 'Brasil', locClean: 'Brasil', area: 'Engenharia', model: 'remote' },
+    { sen: 'Pleno', ttl: 'Analista de Operações e Negócios Pleno - Logística Restaurantes', loc: 'Brasil', locClean: 'Brasil', area: 'Engenharia', model: 'remote' },
+    { sen: 'Sênior', ttl: 'Analista de Performance Ads Sr', loc: 'São Paulo, Brazil', locClean: 'São Paulo, SP', area: 'Marketing', model: 'hybrid' },
+    { sen: 'Sênior', ttl: 'Analista de Projetos Sr - Inovação Social | Vaga Afirmativa para Pessoas com  Deficiência ( PCD)', loc: 'São Paulo, Brazil', locClean: 'São Paulo, SP', area: 'Pessoas', model: 'hybrid' },
+    { sen: 'Pleno', ttl: 'Analista de Treinamento Comercial Pleno- Foco IA', loc: 'São Paulo', locClean: 'São Paulo, SP', area: 'Comercial', model: 'hybrid' },
+    { sen: 'Sênior', ttl: 'Analista Experiência SR (CX)', loc: 'Brasil', locClean: 'Brasil', area: 'Atendimento', model: 'remote' },
+    { sen: 'Pleno', ttl: 'Analista Negocios Pleno', loc: 'Brasil', locClean: 'Brasil', area: 'Engenharia', model: 'remote' },
+    { sen: 'Sênior', ttl: 'Analista Prevenção Fraude SR (Fintech)', loc: 'Brasil', locClean: 'Brasil', area: 'Corporativo', model: 'remote' },
+    { sen: 'Júnior', ttl: 'Cientista de Dados', loc: 'Brasil', locClean: 'Brasil', area: 'Dados', model: 'remote' },
+    { sen: 'Especialista', ttl: 'Coordenação de Operações de Negócios Sr | Ads', loc: 'São Paulo, Brazil', locClean: 'São Paulo, SP', area: 'Engenharia', model: 'hybrid' },
+    { sen: 'Especialista', ttl: 'Data Engineer 3', loc: 'Brasil', locClean: 'Brasil', area: 'Dados', model: 'remote' },
+    { sen: 'Especialista', ttl: 'Data Security Manager', loc: 'Remoto', locClean: 'Remoto', area: 'Segurança', model: 'remote' },
+    { sen: 'Sênior', ttl: 'Engenheiro de Dados', loc: 'Remote', locClean: 'Remoto', area: 'Dados', model: 'remote' },
+    { sen: 'Especialista', ttl: 'Engenheiro(a) de dados especialista (Governança)', loc: 'Brasil', locClean: 'Brasil', area: 'Dados', model: 'remote' },
+    { sen: 'Especialista', ttl: 'Enterprise Account Executive | Zoop', loc: 'Osasco, São Paulo, Brasil', locClean: 'Osasco, SP', area: 'Comercial', model: 'hybrid' },
+    { sen: 'Especialista', ttl: 'Especialista de Estratégia de Crédito - B2C', loc: 'Osasco,São Paulo, Brasil', locClean: 'Osasco, SP', area: 'Negócios', model: 'hybrid' },
+    { sen: 'Especialista', ttl: 'Especialista de Growth (Inteligência Competitiva)', loc: 'Brasil', locClean: 'Brasil', area: 'Marketing', model: 'remote' },
+    { sen: 'Especialista', ttl: 'Especialista de Growth (Planejamento)', loc: 'Brasil', locClean: 'Brasil', area: 'Marketing', model: 'remote' },
+    { sen: 'Especialista', ttl: 'Especialista Growth Pricing- Farma', loc: 'Brasil', locClean: 'Brasil', area: 'Marketing', model: 'remote' },
+    { sen: 'Especialista', ttl: 'Especialista Operações Negocios', loc: 'Brasil', locClean: 'Brasil', area: 'Engenharia', model: 'remote' },
+    { sen: 'Sênior', ttl: 'Executivo(a) de Contas Estratégicas - (Farmer) - Vaga Afirmativa para Pessoas com Deficiência (PCD)', loc: 'Belem, Para, Brazil', locClean: 'Belém, PA', area: 'Pessoas', model: 'onsite' },
+    { sen: 'Sênior', ttl: 'Executivo(a) de Contas Estratégicas - (Farmer) - Vaga Afirmativa para Pessoas com Deficiência (PCD)', loc: 'São Paulo, Brazil', locClean: 'São Paulo, SP', area: 'Pessoas', model: 'hybrid' },
+    { sen: 'Sênior', ttl: 'Executivo(a) de Contas Estratégicas - (Farmer) - Vaga Afirmativa para Pessoas com Deficiência (PCD)', loc: 'Salvador, Bahia, Brazil', locClean: 'Salvador, BA', area: 'Pessoas', model: 'onsite' },
+    { sen: 'Sênior', ttl: 'Executivo(a) de Contas Estratégicas - (Farmer) - Vaga Afirmativa para Pessoas com Deficiência (PCD)', loc: 'Brasilia, Federal District, Brazil', locClean: 'Brasília, DF', area: 'Pessoas', model: 'onsite' },
+    { sen: 'Sênior', ttl: 'Executivo(a) de Contas Estratégicas - (Farmer) - Vaga Afirmativa para Pessoas com Deficiência (PCD)', loc: 'Curitiba, Parana, Brazil', locClean: 'Curitiba, PR', area: 'Pessoas', model: 'onsite' },
+    { sen: 'Júnior', ttl: 'Executivo(a) de Contas Estratégicas II - (Farmer)', loc: 'Pouso Alegre, Minas Gerais, Brasil', locClean: 'Pouso Alegre, MG', area: 'Comercial', model: 'onsite' },
+    { sen: 'Júnior', ttl: 'Executivo(a) de Contas Estratégicas II - (Farmer)', loc: 'Teófilo Otoni, Minas Gerais, Brasil', locClean: 'Teófilo Otoni, MG', area: 'Comercial', model: 'onsite' },
+    { sen: 'Júnior', ttl: 'Executivo(a) de Contas Estratégicas III - (Farmer)', loc: 'São Leopoldo, Rio Grande Do Sul, Brazil', locClean: 'São Leopoldo, RS', area: 'Comercial', model: 'onsite' },
+    { sen: 'Júnior', ttl: 'Executivo(a) de Contas Estratégicas III - (Farmer)', loc: 'Bauru, Sao Paulo, Brazil', locClean: 'Bauru, SP', area: 'Comercial', model: 'hybrid' },
+    { sen: 'Júnior', ttl: 'Executivo(a) de Contas Estratégicas III - (Farmer)', loc: 'Ubatuba, Sao Paulo, Brazil', locClean: 'Ubatuba, SP', area: 'Comercial', model: 'hybrid' },
+    { sen: 'Júnior', ttl: 'Executivo(a) de Contas Estratégicas III - (Farmer)', loc: 'Paranaguá, Parana, Brazil', locClean: 'Paranaguá, PR', area: 'Comercial', model: 'onsite' },
+    { sen: 'Júnior', ttl: 'Executivo(a) de Contas Estratégicas III - (Farmer)', loc: 'Jundiai, Sao Paulo, Brazil', locClean: 'Jundiaí, SP', area: 'Comercial', model: 'hybrid' },
+    { sen: 'Júnior', ttl: 'Executivo(a) de Contas Estratégicas III - (Farmer)', loc: 'Ribeirao Preto, Sao Paulo, Brazil', locClean: 'Ribeirão Preto, SP', area: 'Comercial', model: 'hybrid' },
+    { sen: 'Júnior', ttl: 'Executivo(a) de Contas Estratégicas III - (Farmer)', loc: 'Belo Horizonte, Minas Gerais, Brasil', locClean: 'Belo Horizonte, MG', area: 'Comercial', model: 'onsite' },
+    { sen: 'Júnior', ttl: 'Executivo(a) de Contas Estratégicas III - (Farmer)', loc: 'Jaú, Sao Paulo, Brazil', locClean: 'Jaú, SP', area: 'Comercial', model: 'hybrid' },
+    { sen: 'Júnior', ttl: 'Executivo(a) de Contas Estratégicas III - (Farmer)', loc: 'Florianopolis, Santa Catarina, Brazil', locClean: 'Florianópolis, SC', area: 'Comercial', model: 'onsite' },
+    { sen: 'Júnior', ttl: 'Executivo(a) de Contas Estratégicas III - (Farmer)', loc: 'Imperatriz, Maranhao, Brazil', locClean: 'Imperatriz, MA', area: 'Comercial', model: 'onsite' },
+    { sen: 'Júnior', ttl: 'Executivo(a) de Contas Estratégicas III - (Farmer)', loc: 'Ponta Grossa, Paraná, Brasil', locClean: 'Ponta Grossa, PR', area: 'Comercial', model: 'onsite' },
+    { sen: 'Júnior', ttl: 'Executivo(a) de Contas Estratégicas III - (Farmer)', loc: 'Dourados, Mato Grosso Do Sul, Brazil', locClean: 'Dourados, MS', area: 'Comercial', model: 'onsite' },
+    { sen: 'Júnior', ttl: 'Executivo(a) de Contas Estratégicas III - (Farmer)', loc: 'São Paulo, Sao Paulo, Brazil', locClean: 'São Paulo, SP', area: 'Comercial', model: 'hybrid' },
+    { sen: 'Júnior', ttl: 'Executivo(a) de Contas Estratégicas III - (Farmer)', loc: 'Vitória da Conquista, Bahia, Brasil', locClean: 'Vitória da Conquista, BA', area: 'Comercial', model: 'onsite' },
+    { sen: 'Júnior', ttl: 'Executivo(a) de Contas Estratégicas III - (Farmer) - Zona Leste', loc: 'São Paulo, Sao Paulo, Brazil', locClean: 'São Paulo, SP', area: 'Comercial', model: 'hybrid' },
+    { sen: 'Júnior', ttl: 'Executivo(a) de Contas Estratégicas III - (Farmer) - Zona Oeste', loc: 'Osasco, Sao Paulo, Brazil', locClean: 'Osasco, SP', area: 'Comercial', model: 'hybrid' },
+    { sen: 'Júnior', ttl: 'Executivo(a) de Negócios III - Viajantes', loc: 'São Paulo, Brazil', locClean: 'São Paulo, SP', area: 'Engenharia', model: 'hybrid' },
+    { sen: 'Júnior', ttl: 'Executivo(a) de Vendas Externas II - (Expansão)', loc: 'Campos dos Goytacazes, Rio De Janeiro, Brazil', locClean: 'Campos dos Goytacazes, RJ', area: 'Comercial', model: 'onsite' },
+    { sen: 'Júnior', ttl: 'Executivo(a) de Vendas Externas II - (Expansão) - iFood Shop', loc: 'São Paulo, São Paulo, Brazil', locClean: 'São Paulo, SP', area: 'Comercial', model: 'hybrid' },
+    { sen: 'Júnior', ttl: 'Executivo(a) de Vendas I - Vaga Afirmativa PCD', loc: 'Brasil', locClean: 'Brasil', area: 'Comercial', model: 'remote' },
+    { sen: 'Gerente', ttl: 'Gerente de Segurança Corporativa', loc: 'Osasco, São Paulo, Brazil', locClean: 'Osasco, SP', area: 'Segurança', model: 'hybrid' },
+    { sen: 'Especialista', ttl: 'iFood Pago - Especialista em Growth (IA First)', loc: 'Osasco, Sao Paulo, Brazil', locClean: 'Osasco, SP', area: 'Marketing', model: 'hybrid' },
+    { sen: 'Especialista', ttl: 'Lead Cybersecurity Awareness Engineer', loc: 'Remoto', locClean: 'Remoto', area: 'Segurança', model: 'remote' },
+    { sen: 'Especialista', ttl: 'Lead Data Security Engineer', loc: 'Remoto', locClean: 'Remoto', area: 'Segurança', model: 'remote' },
+    { sen: 'Especialista', ttl: 'Product Manager Especialista - AVOLVE | MKT', loc: 'Brasil', locClean: 'Brasil', area: 'Produto', model: 'remote' },
+    { sen: 'Sênior', ttl: 'Senior Backend Software Engineer', loc: 'Brasil', locClean: 'Brasil', area: 'Engenharia', model: 'remote' },
+    { sen: 'Sênior', ttl: 'Senior Backend Software Engineer  (Vaga Afirmativa para Mulheres)', loc: 'Remoto', locClean: 'Remoto', area: 'Engenharia', model: 'remote' },
+    { sen: 'Sênior', ttl: 'Senior Backend Software Engineer (Vaga Afirmativa Para Pessoas Negras)', loc: 'Brasil', locClean: 'Brasil', area: 'Engenharia', model: 'remote' },
+    { sen: '', ttl: 'Senior Backend Software Engineer - Delivery Intelligence', loc: 'Brasil', locClean: 'Brasil', area: 'Engenharia', model: 'remote' },
+    { sen: 'Especialista', ttl: 'Senior Backend Specialist - AI for Developers', loc: 'Remoto', locClean: 'Remoto', area: 'Engenharia', model: 'remote' },
+    { sen: '', ttl: 'Senior Cybersecurity Awareness Engineer', loc: 'Remoto', locClean: 'Remoto', area: 'Segurança', model: 'remote' },
+    { sen: '', ttl: 'Senior Data Security Engineer', loc: 'Remoto', locClean: 'Remoto', area: 'Segurança', model: 'remote' },
+    { sen: 'Especialista', ttl: 'Senior Staff Software Engineer', loc: 'Remoto', locClean: 'Remoto', area: 'Engenharia', model: 'remote' },
+    { sen: '', ttl: 'SOFTWARE ENGINEER Pleno - APPLICATION SECURITY | TECH - CYBERSEC', loc: 'Brasil', locClean: 'Brasil', area: 'Segurança', model: 'remote' },
+    { sen: 'Especialista', ttl: 'Software Engineer Specialist - IA   | Full Stack', loc: 'Brasil', locClean: 'Brasil', area: 'Engenharia', model: 'remote' },
+    { sen: '', ttl: 'Software Engineer Sênior', loc: 'Brasil', locClean: 'Brasil', area: 'Engenharia', model: 'remote' },
+    { sen: '', ttl: 'Software Engineer Sênior', loc: 'Brasil', locClean: 'Brasil', area: 'Engenharia', model: 'remote' },
+    { sen: '', ttl: 'SOFTWARE ENGINEER Sênior - APPLICATION SECURITY | TECH - CYBERSEC', loc: 'Brasil', locClean: 'Brasil', area: 'Segurança', model: 'remote' },
+    { sen: 'Especialista', ttl: 'Specialist IA Engineer - Delivery  Intelligence  | TECH', loc: 'Brasil', locClean: 'Brasil', area: 'Corporativo', model: 'remote' },
+    { sen: '', ttl: 'Sr Software Engineer - QA (Vaga afirmativa para pessoas com deficiência)', loc: 'Brasil', locClean: 'Brasil', area: 'Engenharia', model: 'remote' },
+    { sen: 'Especialista', ttl: 'Sr Staff Machine Learning Engineer - Logistics Intelligence', loc: 'Brasil', locClean: 'Brasil', area: 'Operações', model: 'remote' },
+    { sen: 'Especialista', ttl: 'SRE/DevOps Specialist', loc: 'Remoto', locClean: 'Remoto', area: 'Engenharia', model: 'remote' },
+    { sen: 'Sênior', ttl: 'Staff Backend Software Engineer', loc: 'Brasil', locClean: 'Brasil', area: 'Engenharia', model: 'remote' },
+    { sen: 'Sênior', ttl: 'Staff Backend Software Engineer  (Vaga afirmativa para Mulheres)', loc: 'Brasil', locClean: 'Brasil', area: 'Engenharia', model: 'remote' },
+    { sen: 'Sênior', ttl: 'Staff Backend Software Engineer - Logistics', loc: 'Brasil', locClean: 'Brasil', area: 'Engenharia', model: 'remote' },
+    { sen: 'Especialista', ttl: 'Staff Cloud Security Engineer', loc: 'Remoto', locClean: 'Remoto', area: 'Segurança', model: 'remote' },
+    { sen: 'Especialista', ttl: 'Staff Software Engineer - Backend (Plataforma de Crédito)', loc: 'Remoto', locClean: 'Remoto', area: 'Engenharia', model: 'remote' },
+    { sen: '', ttl: 'SÊNIOR SOFTWARE ENGINEER  - B2B TECH IFOOD PAGO | TECH - ANDROID', loc: 'Brasil', locClean: 'Brasil', area: 'Engenharia', model: 'remote' },
+    { sen: '', ttl: 'TECHNICAL ACCOUNT MANAGER', loc: 'Brasil', locClean: 'Brasil', area: 'Comercial', model: 'remote' },
+    { sen: 'Especialista', ttl: 'Threat Intelligence Manager', loc: 'Remoto', locClean: 'Remoto', area: 'Segurança', model: 'remote' },
+    { sen: '', ttl: 'Threat Intelligence Senior Analyst', loc: 'Remoto', locClean: 'Remoto', area: 'Segurança', model: 'remote' },
+    { sen: 'Especialista', ttl: 'Threat Intelligence Specialist (Lead-Level)', loc: 'Remoto', locClean: 'Remoto', area: 'Segurança', model: 'remote' }
+  ];
+
+  var MODEL_LABEL = { remote: 'Remoto', hybrid: 'Híbrido', onsite: 'Presencial' };
+
+  /* estado */
+  var sel = { seniority: [], location: [] };
+  var sort = 'date';
+  var page = 1;
+  var PER_PAGE = 12;
+
+  // F-02: 11 das 85 vagas vêm com o campo de senioridade vazio, e nesses
+  // casos a informação está no título. O ANTES usa o campo cru (e some com
+  // a vaga do filtro); o DEPOIS cai para o título quando o campo falta.
+  var SEN_FROM_TITLE = [
+    { re: /\b(s[êe]nior|senior|\bsr\b)\b/i, sen: 'Sênior' },
+    { re: /\b(pleno|\bpl\b)\b/i,            sen: 'Pleno' },
+    { re: /\b(j[úu]nior|junior|\bjr\b)\b/i,  sen: 'Júnior' },
+    { re: /\b(especialista|specialist|staff|principal)\b/i, sen: 'Especialista' },
+    { re: /\b(gerente|manager|head)\b/i,      sen: 'Gerente' }
+  ];
+
+  function seniorityOf(job) {
+    if (job.sen) return job.sen;
+    if (mode !== 'after') return '';        // no ANTES o campo vazio fica vazio
+    for (var i = 0; i < SEN_FROM_TITLE.length; i++) {
+      if (SEN_FROM_TITLE[i].re.test(job.ttl)) return SEN_FROM_TITLE[i].sen;
+    }
+    return '';
+  }
+
+  /* ── componente de filtro ───────────────────────────────── */
+
+  function Filter(cfg) {
+    var self = this;
+    this.key = cfg.key;
+    this.label = cfg.label;
+    this.open = false;
+    this.cursor = -1;
+    this.query = '';
+
+    var field = document.createElement('div');
+    field.className = 'if-field';
+
+    var trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'if-trigger';
+    trigger.innerHTML =
+      '<span class="lbl"></span>' +
+      '<span style="display:inline-flex;align-items:center;flex:none">' +
+      '<span class="if-count"></span>' +
+      '<svg class="arw" width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">' +
+      '<path fill-rule="evenodd" d="M8 1a.5.5 0 0 1 .5.5v11.793l3.146-3.147a.5.5 0 0 1 .708.708l-4 4a.5.5 0 0 1-.708 0l-4-4a.5.5 0 0 1 .708-.708L7.5 13.293V1.5A.5.5 0 0 1 8 1z"/>' +
+      '</svg></span>';
+
+    var panel = document.createElement('div');
+    panel.className = 'if-panel';
+    panel.id = 'panel-' + cfg.key;
+
+    var search = document.createElement('div');
+    search.className = 'if-panel-search';
+    var searchInput = document.createElement('input');
+    searchInput.type = 'text';
+    searchInput.placeholder = 'Buscar ' + cfg.label.toLowerCase();
+    searchInput.setAttribute('aria-label', 'Buscar ' + cfg.label.toLowerCase());
+    search.appendChild(searchInput);
+
+    var list = document.createElement('ul');
+    list.className = 'if-list';
+    list.id = 'list-' + cfg.key;
+
+    // Sem botão de aplicar: a seleção já vale na hora, e os chips abaixo
+    // dos campos são onde se remove um filtro. Um "Aplicar" ao lado de um
+    // filtro que já aplicou seria um botão que não faz nada.
+    panel.appendChild(search);
+    panel.appendChild(list);
+    field.appendChild(trigger);
+    field.appendChild(panel);
+
+    this.el = field;
+    this.trigger = trigger;
+    this.panel = panel;
+    this.list = list;
+    this.searchWrap = search;
+    this.searchInput = searchInput;
+
+    /* ANTES: onClick e onFocus, ambos só abrem. Toggle real só na seta. */
+    trigger.addEventListener('click', function (e) {
+      if (mode === 'before') {
+        var onArrow = e.target.closest('.arw');
+        if (onArrow) { self.open = !self.open; }
+        else { self.open = true; }          // ← o bug F-04
+      } else {
+        self.open = !self.open;            // ← a correção
+      }
+      if (self.open) closeOthers(self);
+      self.render();
+      if (self.open && mode === 'after') self.focusPanel();
+    });
+    trigger.addEventListener('focus', function () {
+      if (mode === 'before') {             // ← o bug F-08
+        self.open = true;
+        closeOthers(self);
+        self.render();
+      }
+    });
+
+    /* DEPOIS: teclado completo */
+    trigger.addEventListener('keydown', function (e) {
+      if (mode !== 'after') return;
+      if (e.key === 'ArrowDown' || e.key === 'Down') {
+        e.preventDefault();
+        if (!self.open) { self.open = true; closeOthers(self); }
+        self.cursor = 0;
+        self.render();
+        self.focusPanel();
+      } else if (e.key === 'Escape' && self.open) {
+        self.open = false; self.render();
+      }
+    });
+
+    panel.addEventListener('keydown', function (e) {
+      if (mode !== 'after') return;
+      var opts = self.visibleOptions();
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        self.open = false; self.render(); trigger.focus();
+      } else if (e.key === 'ArrowDown' || e.key === 'Down') {
+        e.preventDefault(); self.moveCursor(1, opts.length);
+      } else if (e.key === 'ArrowUp' || e.key === 'Up') {
+        e.preventDefault(); self.moveCursor(-1, opts.length);
+      } else if (e.key === 'Home') {
+        e.preventDefault(); self.cursor = 0; self.paintCursor();
+      } else if (e.key === 'End') {
+        e.preventDefault(); self.cursor = opts.length - 1; self.paintCursor();
+      } else if (e.key === ' ' || e.key === 'Enter') {
+        if (e.target === searchInput && e.key === ' ') return;
+        if (self.cursor >= 0 && opts[self.cursor]) {
+          e.preventDefault();
+          self.toggleValue(opts[self.cursor].id);
+        }
+      } else if (e.key === 'Tab') {
+        // Sem botões no painel, prender o foco dentro dele deixaria a
+        // pessoa sem saída. Tab fecha e segue o fluxo normal da página.
+        self.open = false;
+        self.render();
+      }
+    });
+
+    searchInput.addEventListener('input', function () {
+      self.query = searchInput.value;
+      self.cursor = -1;
+      self.renderList();
+    });
+
+  }
+
+  Filter.prototype.options = function () {
+    if (this.key === 'seniority') {
+      return (mode === 'before' ? SEN_RAW : SEN_ORDER)
+        .map(function (s) { return { id: s, label: s }; });
+    }
+    if (mode === 'before') {
+      return LOC_RAW.map(function (l) { return { id: l, label: l }; });
+    }
+    var out = [];
+    LOC_CLEAN.forEach(function (g) {
+      out.push({ group: g.group });
+      g.items.forEach(function (i) { out.push(i); });
+    });
+    return out;
+  };
+
+  Filter.prototype.visibleOptions = function () {
+    var q = this.query.trim().toLowerCase();
+    return this.options().filter(function (o) {
+      if (o.group) return false;
+      if (!q) return true;
+      return o.label.toLowerCase().indexOf(q) !== -1;
+    });
+  };
+
+  Filter.prototype.moveCursor = function (d, len) {
+    if (!len) return;
+    this.cursor = (this.cursor + d + len) % len;
+    this.paintCursor();
+  };
+
+  Filter.prototype.paintCursor = function () {
+    var self = this;
+    var nodes = this.list.querySelectorAll('.if-opt');
+    var vis = this.visibleOptions();
+    Array.prototype.forEach.call(nodes, function (n) {
+      var on = vis[self.cursor] && n.dataset.id === vis[self.cursor].id;
+      n.classList.toggle('cursor', !!on);
+      if (on) {
+        n.scrollIntoView({ block: 'nearest' });
+        self.list.setAttribute('aria-activedescendant', n.id);
+      }
+    });
+  };
+
+  Filter.prototype.toggleValue = function (id) {
+    var arr = sel[this.key];
+    var i = arr.indexOf(id);
+    var turningOn = i === -1;
+    page = 1;   // filtrar na página 5 deixaria o usuário numa página vazia
+    if (turningOn) arr.push(id); else arr.splice(i, 1);
+
+    // Atualiza só o item clicado, sem recriar a lista.
+    // Recriar removeria o <li> do DOM no meio do próprio clique, e o
+    // listener de clique-fora passaria a ler o alvo já órfão como se
+    // estivesse fora do painel, fechando sem que ninguém pedisse.
+    var nodes = this.list.querySelectorAll('.if-opt');
+    for (var k = 0; k < nodes.length; k++) {
+      if (nodes[k].dataset.id !== id) continue;
+      if (mode === 'after') nodes[k].setAttribute('aria-selected', turningOn ? 'true' : 'false');
+      else nodes[k].classList.toggle('sel', turningOn);
+      break;
+    }
+
+    this.paintTrigger();
+    syncURL();
+    renderAll();
+    this.position();
+  };
+
+  // Rótulo, contador e atributos do gatilho, sem tocar na lista.
+  Filter.prototype.paintTrigger = function () {
+    var arr = sel[this.key];
+    var n = arr.length;
+    var lbl = this.trigger.querySelector('.lbl');
+    var badge = this.trigger.querySelector('.if-count');
+
+    if (mode === 'before') {
+      // F-09: o rótulo é o value e é sobrescrito pela seleção
+      lbl.textContent = n ? arr.join(', ') : this.label;
+      badge.className = 'if-count';
+      return;
+    }
+
+    lbl.textContent = this.label;
+    badge.textContent = n ? String(n) : '';
+    badge.className = 'if-count' + (n ? ' on' : '');
+    this.trigger.setAttribute('aria-label',
+      this.label + (n ? ', ' + n + ' ' + (n === 1 ? 'selecionado' : 'selecionados') : ', nenhum selecionado'));
+  };
+
+  Filter.prototype.focusPanel = function () {
+    var self = this;
+    setTimeout(function () {
+      if (self.searchWrap.classList.contains('on') && mode === 'after') self.searchInput.focus();
+      else self.list.focus();
+      self.paintCursor();
+    }, 0);
+  };
+
+  Filter.prototype.position = function () {
+    if (mode !== 'after' || !this.open) return;
+    var r = this.trigger.getBoundingClientRect();
+    var sheet = window.innerWidth <= 620;
+
+    if (sheet) {
+      // bottom sheet no mobile: nada pode cortá-lo
+      this.panel.style.left = '0px';
+      this.panel.style.right = '0px';
+      this.panel.style.width = '100%';
+      this.panel.style.top = 'auto';
+      this.panel.style.bottom = '0px';
+      this.panel.style.borderRadius = '20px 20px 0 0';
+      this.panel.style.maxHeight = Math.round(window.innerHeight * 0.72) + 'px';
+      return;
+    }
+
+    var below = window.innerHeight - r.bottom - 16;
+    var above = r.top - 16;
+    var flip = below < 240 && above > below;
+    var space = Math.min(flip ? above : below, 420);
+
+    this.panel.style.right = 'auto';
+    this.panel.style.bottom = 'auto';
+    this.panel.style.borderRadius = '16px';
+    this.panel.style.width = '288px';
+    this.panel.style.maxHeight = space + 'px';
+
+    var left = Math.min(r.left, window.innerWidth - 288 - 16);
+    this.panel.style.left = Math.max(16, left) + 'px';
+
+    if (flip) {
+      this.panel.style.top = 'auto';
+      this.panel.style.bottom = (window.innerHeight - r.top + 8) + 'px';
+    } else {
+      this.panel.style.top = (r.bottom + 8) + 'px';
+    }
+    // a lista rola; o cabeçalho de busca e o rodapé ficam fixos
+    var chrome = (this.searchWrap.classList.contains('on') ? 52 : 0) + 16;
+    this.list.style.maxHeight = Math.max(120, space - chrome) + 'px';
+  };
+
+  Filter.prototype.renderList = function () {
+    var self = this;
+    var opts = this.options();
+    var q = this.query.trim().toLowerCase();
+    var arr = sel[this.key];
+    this.list.innerHTML = '';
+
+    var shown = 0;
+    opts.forEach(function (o, idx) {
+      if (o.group) {
+        if (mode !== 'after') return;
+        // só mostra o cabeçalho se algum item do grupo passar no filtro
+        var next = opts.slice(idx + 1);
+        var any = false;
+        for (var k = 0; k < next.length && !next[k].group; k++) {
+          if (!q || next[k].label.toLowerCase().indexOf(q) !== -1) { any = true; break; }
+        }
+        if (!any) return;
+        var h = document.createElement('li');
+        h.className = 'if-group';
+        h.setAttribute('role', 'presentation');
+        h.textContent = o.group;
+        self.list.appendChild(h);
+        return;
+      }
+      if (q && o.label.toLowerCase().indexOf(q) === -1) return;
+      shown++;
+
+      var li = document.createElement('li');
+      li.className = 'if-opt';
+      li.id = 'opt-' + self.key + '-' + o.id.replace(/[^a-z0-9]/gi, '');
+      li.dataset.id = o.id;
+      var on = arr.indexOf(o.id) !== -1;
+
+      if (mode === 'after') {
+        li.setAttribute('role', 'option');
+        li.setAttribute('aria-selected', on ? 'true' : 'false');
+      } else {
+        if (on) li.classList.add('sel');
+      }
+
+      li.innerHTML = '<span class="box" aria-hidden="true"></span>' +
+        '<span class="txt">' + esc(o.label) +
+        (o.hint && mode === 'after' ? ' <small>· ' + esc(o.hint) + '</small>' : '') +
+        '</span>';
+
+      li.addEventListener('click', function () { self.toggleValue(o.id); });
+      self.list.appendChild(li);
+    });
+
+    if (!shown) {
+      var e = document.createElement('li');
+      e.className = 'if-empty';
+      e.textContent = 'Nenhuma opção corresponde a "' + this.query + '".';
+      this.list.appendChild(e);
+    }
+  };
+
+  Filter.prototype.render = function () {
+    var arr = sel[this.key];
+    var n = arr.length;
+
+    if (mode === 'before') {
+      // F-09: o rótulo é o value e é sobrescrito pela seleção
+      this.trigger.querySelector('.lbl').textContent = n ? arr.join(', ') : this.label;
+      this.trigger.querySelector('.if-count').className = 'if-count';
+      this.trigger.removeAttribute('role');
+      this.trigger.removeAttribute('aria-haspopup');
+      this.trigger.removeAttribute('aria-controls');
+      this.trigger.setAttribute('aria-expanded', this.open ? 'true' : 'false');
+      this.list.removeAttribute('role');
+      this.list.removeAttribute('tabindex');
+      this.list.removeAttribute('aria-multiselectable');
+      this.searchWrap.classList.remove('on');
+      this.list.style.maxHeight = '';
+      this.panel.classList.toggle('open', this.open);
+      this.panel.style.cssText = '';
+    } else {
+      this.trigger.querySelector('.lbl').textContent = this.label;
+      var badge = this.trigger.querySelector('.if-count');
+      badge.textContent = n ? String(n) : '';
+      badge.className = 'if-count' + (n ? ' on' : '');
+      this.trigger.setAttribute('role', 'combobox');
+      this.trigger.setAttribute('aria-haspopup', 'listbox');
+      this.trigger.setAttribute('aria-controls', this.list.id);
+      this.trigger.setAttribute('aria-expanded', this.open ? 'true' : 'false');
+      this.trigger.setAttribute('aria-label',
+        this.label + (n ? ', ' + n + ' ' + (n === 1 ? 'selecionado' : 'selecionados') : ', nenhum selecionado'));
+      this.list.setAttribute('role', 'listbox');
+      this.list.setAttribute('aria-multiselectable', 'true');
+      this.list.setAttribute('aria-label', this.label);
+      this.list.setAttribute('tabindex', '-1');
+      // busca só quando a lista é longa (F-15)
+      this.searchWrap.classList.toggle('on', this.options().filter(function (o) { return !o.group; }).length >= 10);
+      this.panel.classList.toggle('open', this.open);
+    }
+
+    this.renderList();
+    this.position();
+  };
+
+  /* ── orquestração ───────────────────────────────────────── */
+
+  var filters = [
+    new Filter({ key: 'seniority', label: 'Senioridade' }),
+    new Filter({ key: 'location', label: 'Localidade' })
+  ];
+  var filterHost = document.getElementById('filters');
+  filters.forEach(function (f) { filterHost.appendChild(f.el); });
+
+  function closeOthers(except) {
+    filters.forEach(function (f) { if (f !== except) { f.open = false; f.render(); } });
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  // F-05: no DEPOIS, o estado vive na URL
+  function syncURL() {
+    if (mode !== 'after') return;
+    var p = new URLSearchParams();
+    if (sel.seniority.length) p.set('senioridade', sel.seniority.join(','));
+    if (sel.location.length) p.set('local', sel.location.join(','));
+    if (sort !== 'date') p.set('ordem', sort);
+    if (page > 1) p.set('pagina', String(page));
+    var qs = p.toString();
+    try {
+      history.replaceState(null, '', qs ? '?' + qs : location.pathname);
+    } catch (e) { /* sandbox pode bloquear; não é essencial à demo */ }
+  }
+
+  function matches(job) {
+    if (sel.seniority.length && sel.seniority.indexOf(seniorityOf(job)) === -1) return false;
+    if (sel.location.length) {
+      var hit = sel.location.some(function (id) {
+        if (mode === 'before') return job.loc === id;
+        if (id === 'remoto' || id === 'brasil') return job.model === 'remote';
+        var f = null;
+        LOC_CLEAN.forEach(function (g) {
+          g.items.forEach(function (i) { if (i.id === id) f = i.label; });
+        });
+        return f === job.locClean;
+      });
+      if (!hit) return false;
+    }
+    var q = (document.getElementById('q').value || '').trim().toLowerCase();
+    if (q && job.ttl.toLowerCase().indexOf(q) === -1) return false;
+    return true;
+  }
+
+  function renderChips() {
+    var host = document.getElementById('applied');
+    var all = sel.seniority.map(function (v) { return { k: 'seniority', v: v, t: v }; })
+      .concat(sel.location.map(function (v) {
+        var t = v;
+        LOC_CLEAN.forEach(function (g) { g.items.forEach(function (i) { if (i.id === v) t = i.label; }); });
+        return { k: 'location', v: v, t: t };
+      }));
+
+    host.className = 'if-applied' + (mode === 'after' && all.length ? ' on' : '');
+    host.innerHTML = '';
+    if (mode !== 'after' || !all.length) return;
+
+    all.forEach(function (c) {
+      var chip = document.createElement('span');
+      chip.className = 'if-chip';
+      chip.innerHTML = '<span>' + esc(c.t) + '</span>';
+      var x = document.createElement('button');
+      x.type = 'button';
+      x.setAttribute('aria-label', 'Remover filtro ' + c.t);
+      x.innerHTML = '&times;';
+      x.addEventListener('click', function () {
+        var arr = sel[c.k];
+        arr.splice(arr.indexOf(c.v), 1);
+        page = 1;
+        syncURL(); filters.forEach(function (f) { f.render(); }); renderAll();
+      });
+      chip.appendChild(x);
+      host.appendChild(chip);
+    });
+
+    if (all.length > 1) {
+      var clear = document.createElement('button');
+      clear.type = 'button';
+      clear.className = 'if-clear-all';
+      clear.textContent = 'Limpar tudo';
+      clear.addEventListener('click', function () {
+        sel.seniority = []; sel.location = [];
+        page = 1;
+        syncURL(); filters.forEach(function (f) { f.render(); }); renderAll();
+      });
+      host.appendChild(clear);
+    }
+  }
+
+  var tipHooks = [];
+
+  function renderSorts() {
+    var host = document.getElementById('sorts');
+    host.innerHTML = '';
+    tipHooks = [];
+    var defs = [
+      { id: 'alpha', pt: 'Ordem alfabética', en: 'ascending alphabetical sort order',
+        svg: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 6h9M4 12h9M4 18h9M17 4v16m0 0l-3-3m3 3l3-3"/></svg>' },
+      { id: 'date', pt: 'Mais recentes', en: 'ascending calendar sort order',
+        svg: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="13" height="15" rx="2"/><path d="M7 3v3M12 3v3M3 10h13M20 8v12m0 0l-2.5-2.5M20 20l2.5-2.5"/></svg>' }
+    ];
+    defs.forEach(function (d) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'if-sort';
+
+      // O ícone é o mesmo nos dois modos, porque é a linguagem da marca.
+      var tip = document.createElement('span');
+      tip.className = 'if-tip';
+      tip.textContent = d.pt;
+
+      if (mode === 'before') {
+        // aria-label em inglês, sem aria-pressed, tooltip só no hover
+        b.setAttribute('aria-label', d.en);
+        b.innerHTML = d.svg;
+        b.appendChild(tip);
+      } else {
+        b.setAttribute('aria-label', d.pt);
+        b.setAttribute('aria-pressed', sort === d.id ? 'true' : 'false');
+        tip.setAttribute('role', 'tooltip');
+        // o nome acessível já vem do aria-label; o tooltip é visual
+        tip.setAttribute('aria-hidden', 'true');
+        b.innerHTML = d.svg;
+        b.appendChild(tip);
+
+        // tooltip posicionado na viewport: nenhum ancestral pode cortá-lo
+        var place = function () {
+          var r = b.getBoundingClientRect();
+          tip.classList.add('show');
+          var th = tip.offsetHeight, tw = tip.offsetWidth;
+          var belowFits = r.bottom + 10 + th <= window.innerHeight - 8;
+          tip.classList.toggle('flip', !belowFits);
+          tip.style.top = belowFits ? (r.bottom + 10) + 'px' : (r.top - th - 10) + 'px';
+          var left = r.left + r.width / 2 - tw / 2;
+          left = Math.max(8, Math.min(left, window.innerWidth - tw - 8));
+          tip.style.left = left + 'px';
+        };
+        var hide = function () { tip.classList.remove('show'); };
+
+        b.addEventListener('mouseenter', place);
+        b.addEventListener('mouseleave', hide);
+        // aparece no teclado também, já que hoje o tooltip só responde a :hover
+        b.addEventListener('focus', place);
+        b.addEventListener('blur', hide);
+        tipHooks.push({ el: b, tip: tip, place: place, hide: hide });
+      }
+
+      b.addEventListener('click', function () {
+        sort = d.id; page = 1; syncURL(); renderSorts(); renderAll();
+      });
+      host.appendChild(b);
+    });
+  }
+
+  function renderGrid() {
+    var grid = document.getElementById('grid');
+    var list = JOBS.filter(matches);
+
+    if (sort === 'alpha') list = list.slice().sort(function (a, b) { return a.ttl.localeCompare(b.ttl, 'pt-BR'); });
+    // sem data de publicação no HTML público, "mais recentes" mantém a ordem
+    // que a própria página entrega
+
+    // ANTES: os 85 cards de uma vez. DEPOIS: uma página por vez.
+    var pageCount = mode === 'after' ? Math.max(1, Math.ceil(list.length / PER_PAGE)) : 1;
+    if (page > pageCount) page = pageCount;
+    var from = mode === 'after' ? (page - 1) * PER_PAGE : 0;
+    var slice = mode === 'after' ? list.slice(from, from + PER_PAGE) : list;
+
+    grid.innerHTML = '';
+    if (!list.length) {
+      var li = document.createElement('li');
+      li.style.cssText = 'grid-column:1/-1;background:#fff;border-radius:10px;padding:32px;box-shadow:0 2px 20px rgba(0,0,0,.15)';
+      li.innerHTML = mode === 'after'
+        ? '<p style="margin:0 0 8px;font-size:20px;font-weight:700">Nenhuma vaga com esses filtros</p>' +
+          '<p style="margin:0;color:#717171">Remova um dos filtros acima para ver mais oportunidades.</p>'
+        : '<p style="margin:0;color:#717171">&nbsp;</p>';
+      grid.appendChild(li);
+    }
+
+    slice.forEach(function (j) {
+      var li = document.createElement('li');
+      li.className = 'if-card';
+      var senShown = seniorityOf(j);
+      var inferred = mode === 'after' && !j.sen && senShown;
+      var a11y = j.ttl + (senShown ? ', ' + senShown : '') + ', ' + MODEL_LABEL[j.model] + ', ' + j.locClean + '.';
+      li.innerHTML =
+        '<a href="#" ' + (mode === 'after' ? 'aria-label="' + esc(a11y) + '"' : 'title=" ' + esc(j.ttl) + '"') + '>' +
+          '<ul class="tags">' +
+            (mode === 'after'
+              ? '<li>' + esc(j.area) + '</li><li class="' + j.model + '">' + MODEL_LABEL[j.model] + '</li>'
+              : '') +
+          '</ul>' +
+          '<span class="sen">' + esc(senShown) +
+            (inferred ? '<i class="inferred" title="Senioridade lida do título: o campo veio vazio">do título</i>' : '') +
+          '</span>' +
+          '<span class="ttl">' + (mode === 'before' ? ' ' : '') + esc(j.ttl) + '</span>' +
+          '<span class="loc">' + esc(mode === 'before' ? j.loc : j.locClean) + '</span>' +
+          '<span class="cta">Ver vaga' +
+            '<svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">' +
+            '<path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8z"/></svg>' +
+          '</span>' +
+        '</a>';
+      grid.appendChild(li);
+    });
+
+    renderPager(list.length, pageCount, from, slice.length);
+
+    // F-10: contador visível e anúncio para leitor de tela
+    var total = document.getElementById('total');
+    var srStatus = document.getElementById('srStatus');
+    if (mode === 'after') {
+      var label = list.length === 1 ? 'vaga encontrada' : 'vagas encontradas';
+      total.innerHTML = '<span>' + list.length + '</span> ' + label +
+        (list.length > PER_PAGE
+          ? '<em>mostrando ' + (from + 1) + ' a ' + (from + slice.length) + '</em>'
+          : '');
+      srStatus.textContent = list.length + ' ' + label +
+        (list.length > PER_PAGE ? ', mostrando ' + (from + 1) + ' a ' + (from + slice.length) +
+          ', página ' + page + ' de ' + pageCount : '');
+    } else {
+      total.innerHTML = '';
+      srStatus.textContent = '';
+    }
+  }
+
+  // Paginação: só existe no DEPOIS. Hoje a página entrega os 85 cards de uma vez.
+  function renderPager(totalItems, pageCount, from, shown) {
+    var host = document.getElementById('pager');
+    host.innerHTML = '';
+    if (mode !== 'after' || pageCount <= 1) { host.className = 'if-pager'; return; }
+    host.className = 'if-pager on';
+
+    var nav = document.createElement('nav');
+    nav.setAttribute('aria-label', 'Paginação de vagas');
+
+    var mk = function (label, target, opts) {
+      opts = opts || {};
+      var el = document.createElement(opts.current ? 'span' : 'button');
+      if (!opts.current) {
+        el.type = 'button';
+        el.addEventListener('click', function () { goToPage(target, opts.which); });
+      } else {
+        el.setAttribute('aria-current', 'page');
+        el.tabIndex = -1;   // recebe foco por script quando prev/next desabilita
+      }
+      el.className = 'if-page' + (opts.current ? ' current' : '') + (opts.nav ? ' nav' : '');
+      el.innerHTML = label;
+      if (opts.ariaLabel) el.setAttribute('aria-label', opts.ariaLabel);
+      if (opts.disabled) { el.disabled = true; el.className += ' off'; }
+      return el;
+    };
+
+    nav.appendChild(mk(
+      '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0z"/></svg>',
+      page - 1, { nav: true, which: 'prev', disabled: page === 1, ariaLabel: 'Página anterior' }));
+
+    // janela de páginas com elipse, para não virar uma régua de 8 botões
+    var pages = [];
+    for (var i = 1; i <= pageCount; i++) {
+      if (i === 1 || i === pageCount || Math.abs(i - page) <= 1) pages.push(i);
+      else if (pages[pages.length - 1] !== '…') pages.push('…');
+    }
+    pages.forEach(function (n) {
+      if (n === '…') {
+        var gap = document.createElement('span');
+        gap.className = 'if-page gap';
+        gap.setAttribute('aria-hidden', 'true');
+        gap.textContent = '…';
+        nav.appendChild(gap);
+        return;
+      }
+      nav.appendChild(mk(String(n), n, {
+        current: n === page,
+        ariaLabel: n === page ? 'Página ' + n + ', página atual' : 'Ir para a página ' + n
+      }));
+    });
+
+    nav.appendChild(mk(
+      '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708z"/></svg>',
+      page + 1, { nav: true, which: 'next', disabled: page === pageCount, ariaLabel: 'Próxima página' }));
+
+    host.appendChild(nav);
+
+    var info = document.createElement('p');
+    info.className = 'if-pager-info';
+    info.textContent = 'Página ' + page + ' de ' + pageCount;
+    host.appendChild(info);
+  }
+
+  // `which` diz qual controle foi acionado, para devolver o foco ao
+  // equivalente depois que o paginador é reconstruído.
+  function goToPage(n, which) {
+    if (n === page) return;
+
+    var pager = document.getElementById('pager');
+    // posição do controle na tela antes da troca
+    var anchorBefore = pager.getBoundingClientRect().top;
+
+    page = n;
+    syncURL();
+    renderAll();
+
+    // Mantém o paginador parado onde estava. Sem isto a tela salta quando a
+    // altura do grid muda entre páginas, e a pessoa perde de vista o botão
+    // que acabou de clicar. Não rolamos até o topo: quem troca de página está
+    // olhando o paginador, e o aria-live já anuncia a mudança da lista.
+    var delta = pager.getBoundingClientRect().top - anchorBefore;
+    if (delta) window.scrollBy(0, delta);
+
+    // devolve o foco ao mesmo controle, para dar pra avançar várias páginas
+    // seguidas sem ir atrás do botão de novo
+    var target = null;
+    if (which === 'prev' || which === 'next') {
+      var navs = pager.querySelectorAll('.if-page.nav');
+      var cand = which === 'prev' ? navs[0] : navs[navs.length - 1];
+      if (cand && !cand.disabled) target = cand;
+    }
+    if (!target) target = pager.querySelector('.if-page.current');
+    if (target && target.focus) target.focus({ preventScroll: true });
+  }
+
+  function renderAll() {
+    renderChips();
+    renderGrid();
+  }
+
+  /* linha de anotação: marca onde o overflow corta */
+  function placeCut() {
+    var line = document.getElementById('cutLine');
+    var bar = stage.querySelector('.stage-bar');
+    var banner = stage.querySelector('.if-banner');
+    if (!banner || !bar) return;
+    line.style.top = (bar.offsetHeight + banner.offsetHeight) + 'px';
+  }
+
+  /* ── troca de modo ──────────────────────────────────────── */
+
+  var note = document.getElementById('switchNote');
+  var liveTag = document.getElementById('liveTag');
+
+  function setMode(m) {
+    mode = m;
+    stage.dataset.mode = m;
+    sel.seniority = [];
+    sel.location = [];
+    sort = 'date';
+    page = 1;
+    filters.forEach(function (f) { f.open = false; f.cursor = -1; f.query = ''; f.searchInput.value = ''; });
+    document.getElementById('q').value = '';
+
+    Array.prototype.forEach.call(document.querySelectorAll('.seg button'), function (b) {
+      b.setAttribute('aria-pressed', b.dataset.set === m ? 'true' : 'false');
+    });
+    note.innerHTML = m === 'before'
+      ? '<b>● Bugs ativos</b><span class="hint">. Clique duas vezes no filtro</span>'
+      : '<b>● Corrigido</b><span class="hint">. Opere pelo teclado: Tab, Enter, setas, Esc</span>';
+    liveTag.textContent = m === 'before' ? 'bugs reproduzidos' : 'versão corrigida';
+
+    filters.forEach(function (f) { f.render(); });
+    renderSorts();
+    renderAll();
+    placeCut();
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.seg button'), function (b) {
+    b.addEventListener('click', function () { setMode(b.dataset.set); });
+  });
+
+  document.getElementById('q').addEventListener('input', function () { page = 1; renderAll(); });
+
+  // Clique fora fecha. A decisão é tomada no pointerdown, em fase de
+  // captura, enquanto o alvo com certeza ainda está no DOM: se ela fosse
+  // tomada no bubble do click, um alvo removido durante o próprio handler
+  // apareceria como "fora" e fecharia o painel sem motivo.
+  var pressedInsideField = false;
+  document.addEventListener('pointerdown', function (e) {
+    pressedInsideField = !!(e.target.closest && e.target.closest('.if-field'));
+  }, true);
+
+  document.addEventListener('click', function () {
+    if (pressedInsideField) return;
+    var changed = false;
+    filters.forEach(function (f) { if (f.open) { f.open = false; changed = true; } });
+    if (changed) filters.forEach(function (f) { f.render(); });
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' || mode !== 'after') return;
+    filters.forEach(function (f) {
+      if (f.open) { f.open = false; f.render(); f.trigger.focus(); }
+    });
+  });
+
+  // popover fixed precisa acompanhar rolagem e redimensionamento
+  function repositionTips() {
+    tipHooks.forEach(function (h) {
+      if (h.tip.classList.contains('show')) h.place();
+    });
+  }
+
+  window.addEventListener('scroll', function () {
+    filters.forEach(function (f) { if (f.open) f.position(); });
+    repositionTips();
+  }, { passive: true });
+  window.addEventListener('resize', function () {
+    filters.forEach(function (f) { if (f.open) f.position(); });
+    repositionTips();
+    placeCut();
+  });
+
+  setMode('before');
+})();
+</script>

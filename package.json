@@ -1,0 +1,21 @@
+{
+  "name": "ifood-jobs-ux",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Auditoria de UI/UX da página de vagas do iFood, com os achados medidos em navegador",
+  "type": "module",
+  "scripts": {
+    "setup": "npx playwright install chromium",
+    "audit:live": "node scripts/bugs-live.mjs",
+    "measure:jobs": "node scripts/jobs.mjs",
+    "measure:gaps": "node scripts/gaps.mjs",
+    "measure:invisible": "node scripts/invisible.mjs",
+    "measure:tooltip": "node scripts/tooltip.mjs",
+    "measure:risk": "node scripts/risk2.mjs",
+    "proof:fix": "node scripts/final.mjs",
+    "test": "node scripts/verify.mjs && node scripts/behavior.mjs && node scripts/tip-verify.mjs && node scripts/pager.mjs && node scripts/flick2.mjs && node scripts/overflow.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.50.0"
+  }
+}
