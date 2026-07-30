@@ -642,17 +642,17 @@ code {
 .code pre .del { color: var(--crit); }
 .code pre .add { color: var(--fix); }
 .code pre .cmt { color: var(--slate-dim); font-style: italic; }
-/* Os pares antes/depois saem da coluna de leitura: duas colunas de código
-   dentro de 775px sobram ~46 caracteres cada, e as linhas chegam a 45.
-   Alargados, cada coluna passa a caber ~69, com folga para fontes mono
-   mais largas que a do ambiente onde isto foi medido. */
+/* Os pares antes/depois saem um pouco da coluna de leitura: em duas colunas
+   dentro dos 775px do texto sobravam ~46 caracteres cada, para linhas de 45.
+   Com 980px cada coluna cabe ~60, folga suficiente para fontes mono mais
+   largas que a do ambiente onde isto foi medido, sem alargar demais. */
 .code-pair {
   display: grid; gap: 1.2rem; grid-template-columns: 1fr;
-  width: min(100vw - 4rem, 1120px);
-  margin-inline: calc(50% - min(50vw - 2rem, 560px));
+  width: min(100vw - 4rem, 980px);
+  margin-inline: calc(50% - min(50vw - 2rem, 490px));
 }
 .code-pair .code { margin: 0; }
-@media (min-width: 1140px) {
+@media (min-width: 1040px) {
   .code-pair { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 620px) {
