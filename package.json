@@ -13,7 +13,8 @@
     "measure:tooltip": "node scripts/tooltip.mjs",
     "measure:risk": "node scripts/risk2.mjs",
     "proof:fix": "node scripts/final.mjs",
-    "test": "node scripts/verify.mjs && node scripts/behavior.mjs && node scripts/tip-verify.mjs && node scripts/pager.mjs && node scripts/flick2.mjs && node scripts/overflow.mjs"
+    "test": "node scripts/verify.mjs && node scripts/behavior.mjs && node scripts/tip-verify.mjs && node scripts/pager.mjs && node scripts/flick2.mjs && node scripts/overflow.mjs",
+    "og": "node scripts/og-cover.mjs"
   },
   "devDependencies": {
     "playwright-core": "^1.50.0"
